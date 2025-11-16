@@ -54,10 +54,12 @@ export function RollHistory({ gameHistory, playerNames }: RollHistoryProps) {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     height: 50,
     backgroundColor: 'rgba(0, 0, 0, 0.3)',
-    borderTopWidth: 1,
-    borderTopColor: Colors.textPrimary,
+    borderWidth: 2,
+    borderColor: Colors.textPrimary,
+    borderRadius: 8,
     paddingVertical: 4,
   },
   scrollContent: {

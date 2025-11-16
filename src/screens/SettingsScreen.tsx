@@ -93,15 +93,11 @@ export function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['bottom']}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>⚙️ Game Settings</Text>
-        </View>
 
         {/* Player Names */}
         <View style={styles.section}>
@@ -232,31 +228,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: Spacing.lg,
     gap: Spacing.md,
-  },
-  header: {
-    backgroundColor: '#0a5c3a', // Green felt
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    borderWidth: 2,
-    borderColor: Colors.textPrimary,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginBottom: Spacing.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-  title: {
-    color: Colors.textPrimary,
-    fontSize: Typography['2xl'],
-    fontWeight: Typography.extrabold,
-    letterSpacing: 1.5,
-    textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
   },
   section: {
     backgroundColor: '#0a5c3a', // Green felt

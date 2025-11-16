@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import {
   Alert,
@@ -14,6 +15,7 @@ import { AnimatedDice } from '../components/game/AnimatedDice';
 import { CrapsMarker } from '../components/game/CrapsMarker';
 import { HighlightMarker } from '../components/game/HighlightMarker';
 import { LastRollMarker } from '../components/game/LastRollMarker';
+import { OnlineGameModal } from '../components/game/OnlineGameModal';
 import { RollHistory } from '../components/game/RollHistory';
 import { Button } from '../components/ui/Button';
 import { GradientBackground } from '../components/ui/GradientBackground';
@@ -29,11 +31,13 @@ const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export function CrapsBoardScreen() {
   const { gameState, rollDice, resetGame, isRolling } = useGame();
+  const router = useRouter();
   const [boxLayouts, setBoxLayouts] = React.useState<{ [key: number]: { x: number; y: number; width: number; height: number } }>({});
   const [infoBoxLayouts, setInfoBoxLayouts] = React.useState<{ win?: any; crapOut?: any; sevenOut?: any }>({});
   const [showTotal, setShowTotal] = React.useState(false);
   const [displayedDiceValues, setDisplayedDiceValues] = React.useState<{die1: number, die2: number} | null>(null);
   const [highlightedBox, setHighlightedBox] = React.useState<'win' | 'crapOut' | 'sevenOut' | null>(null);
+  const [showOnlineModal, setShowOnlineModal] = React.useState(false);
 
   const tableRef = React.useRef<View>(null);
   const [bottomInfoAreaOffset, setBottomInfoAreaOffset] = React.useState({ x: 0, y: 0 });
@@ -325,6 +329,18 @@ export function CrapsBoardScreen() {
     );
   };
 
+  const handleCreateGame = () => {
+    setShowOnlineModal(false);
+    // TODO: Implement create game logic
+    Alert.alert('Create Game', 'Create game functionality coming soon!');
+  };
+
+  const handleJoinGame = () => {
+    setShowOnlineModal(false);
+    // TODO: Implement join game logic
+    Alert.alert('Join Game', 'Join game functionality coming soon!');
+  };
+
   const getRollButtonTitle = () => {
     if (gameState.phase === 'setup') {
       return 'Start Game';
@@ -344,7 +360,7 @@ export function CrapsBoardScreen() {
 
   return (
     <GradientBackground>
-      <SafeAreaView style={styles.container} edges={['top']}>
+      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <View style={styles.boardContainer}>
           {/* Main Craps Table */}
           <View style={styles.table} ref={tableRef}>
@@ -542,6 +558,15 @@ export function CrapsBoardScreen() {
                     style={styles.rollButton}
                     icon={<MaterialCommunityIcons name="dice-multiple" size={24} color={Colors.textPrimary} />}
                   />
+
+                  {/* Small Online Button - Positioned to the right */}
+                  <TouchableOpacity
+                    style={styles.onlineButton}
+                    onPress={() => setShowOnlineModal(true)}
+                    activeOpacity={0.7}
+                  >
+                    <MaterialCommunityIcons name="wifi" size={16} color="#000" />
+                  </TouchableOpacity>
                 </View>
 
                 {/* Reset Icon - Lower Right Corner */}
@@ -559,12 +584,31 @@ export function CrapsBoardScreen() {
           </View>
         </View>
 
-        {/* Roll History */}
-        <RollHistory
-          gameHistory={gameState.gameHistory}
-          playerNames={[gameState.players[0].name, gameState.players[1].name]}
-        />
+        {/* Bottom Bar - Roll History and Settings */}
+        <View style={styles.bottomBar}>
+          <RollHistory
+            gameHistory={gameState.gameHistory}
+            playerNames={[gameState.players[0].name, gameState.players[1].name]}
+          />
+
+          {/* Settings Icon */}
+          <TouchableOpacity
+            style={styles.bottomIcon}
+            onPress={() => router.push('/settings')}
+            activeOpacity={0.7}
+          >
+            <MaterialCommunityIcons name="cog" size={20} color={Colors.textPrimary} />
+          </TouchableOpacity>
+        </View>
       </SafeAreaView>
+
+      {/* Online Game Modal */}
+      <OnlineGameModal
+        visible={showOnlineModal}
+        onClose={() => setShowOnlineModal(false)}
+        onCreateGame={handleCreateGame}
+        onJoinGame={handleJoinGame}
+      />
     </GradientBackground>
   );
 }
@@ -576,6 +620,27 @@ const styles = StyleSheet.create({
   boardContainer: {
     flex: 1,
     padding: Spacing.md,
+  },
+  bottomBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+  },
+  bottomIcon: {
+    width: 36,
+    height: 36,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(10, 92, 58, 0.95)', // Green felt with opacity
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: Colors.textPrimary,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
   },
   header: {
     paddingVertical: Spacing.xs,
@@ -840,9 +905,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'visible',
+    position: 'relative',
   },
   rollButton: {
     width: 180,
+  },
+  onlineButton: {
+    position: 'absolute',
+    left: 0,
+    width: 60,
+    height: 32,
+    backgroundColor: Colors.textPrimary, // White
+    borderRadius: 16, // Oval shape
+    borderWidth: 2,
+    borderColor: '#000', // Black border
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 3,
   },
   resetIcon: {
     position: 'absolute',
