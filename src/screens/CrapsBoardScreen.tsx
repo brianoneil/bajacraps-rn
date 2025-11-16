@@ -1,24 +1,27 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import {
-    Alert,
-    Animated,
-    Dimensions,
-    StyleSheet,
-    Text,
-    View
+  Alert,
+  Animated,
+  Dimensions,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedDice } from '../components/game/AnimatedDice';
 import { CrapsMarker } from '../components/game/CrapsMarker';
 import { HighlightMarker } from '../components/game/HighlightMarker';
 import { LastRollMarker } from '../components/game/LastRollMarker';
+import { RollHistory } from '../components/game/RollHistory';
 import { Button } from '../components/ui/Button';
 import { GradientBackground } from '../components/ui/GradientBackground';
 import {
-    BorderRadius,
-    Colors,
-    Spacing,
-    Typography,
+  BorderRadius,
+  Colors,
+  Spacing,
+  Typography,
 } from '../constants/design';
 import { useGame } from '../contexts/GameContext';
 
@@ -63,15 +66,24 @@ export function CrapsBoardScreen() {
       return;
     }
 
+    // Only highlight for specific outcomes that match the info boxes
     switch (gameState.lastRollResult) {
       case 'point':
+        // WIN: 7 or 11 with no established number
         setHighlightedBox('win');
         break;
       case 'crap_out':
+        // CRAP OUT: 2, 3, or 12 with no established number
         setHighlightedBox('crapOut');
         break;
       case 'seven_out':
+        // SEVEN OUT: 7 with an established number
         setHighlightedBox('sevenOut');
+        break;
+      case 'establish_number':
+      case 'made_number':
+        // Don't highlight for these - they don't match any info box
+        setHighlightedBox(null);
         break;
       default:
         setHighlightedBox(null);
@@ -328,29 +340,18 @@ export function CrapsBoardScreen() {
 
   const canRoll = gameState.phase === 'playing' || gameState.phase === 'setup';
 
-  const formatRollResult = (result: string) => {
-    switch (result) {
-      case 'point':
-        return '🎯 Point! Keep rolling!';
-      case 'crap_out':
-        return '💥 Crap Out! Turn changes';
-      case 'establish_number':
-        return `📍 Point ${gameState.establishedNumber} established`;
-      case 'made_number':
-        return '✨ Made the point! Keep rolling!';
-      case 'seven_out':
-        return '7️⃣ Seven Out! Turn changes';
-      default:
-        return '';
-    }
-  };
+
 
   return (
     <GradientBackground>
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.boardContainer}>
           {/* Main Craps Table */}
           <View style={styles.table} ref={tableRef}>
+            {/* Header - inside the table */}
+            <View style={styles.header}>
+              <Text style={styles.headerTitle}>🎲 Baja Craps</Text>
+            </View>
 
             {/* Point Numbers Row - Top */}
             <View style={styles.pointNumbersRow} onLayout={handlePointNumbersRowLayout}>
@@ -441,8 +442,8 @@ export function CrapsBoardScreen() {
                 style={styles.infoBox}
                 onLayout={(e) => handleInfoBoxLayout('win', e)}
               >
-                <Text style={styles.infoLabel}>WIN</Text>
-                <Text style={styles.infoNumbers}>7 or 11</Text>
+                <Text style={[styles.infoLabel, styles.infoLabelWin]}>WIN</Text>
+                <Text style={[styles.infoNumbers, styles.infoNumbersWin]}>7 or 11</Text>
                 <Text style={styles.infoSubtext}>(No Point)</Text>
               </View>
 
@@ -450,8 +451,8 @@ export function CrapsBoardScreen() {
                 style={styles.infoBox}
                 onLayout={(e) => handleInfoBoxLayout('crapOut', e)}
               >
-                <Text style={styles.infoLabel}>CRAP OUT</Text>
-                <Text style={styles.infoNumbers}>2, 3, 12</Text>
+                <Text style={[styles.infoLabel, styles.infoLabelCrapOut]}>CRAP OUT</Text>
+                <Text style={[styles.infoNumbers, styles.infoNumbersCrapOut]}>2, 3, 12</Text>
                 <Text style={styles.infoSubtext}>(No Point)</Text>
               </View>
 
@@ -459,8 +460,8 @@ export function CrapsBoardScreen() {
                 style={styles.infoBox}
                 onLayout={(e) => handleInfoBoxLayout('sevenOut', e)}
               >
-                <Text style={styles.infoLabel}>SEVEN OUT</Text>
-                <Text style={styles.infoNumbers}>7</Text>
+                <Text style={[styles.infoLabel, styles.infoLabelSevenOut]}>SEVEN OUT</Text>
+                <Text style={[styles.infoNumbers, styles.infoNumbersSevenOut]}>7</Text>
                 <Text style={styles.infoSubtext}>(With Point)</Text>
               </View>
             </View>
@@ -520,48 +521,49 @@ export function CrapsBoardScreen() {
 
               {/* Game Controls */}
               <View style={styles.controlsContainer}>
-                {/* Fixed height message area to prevent UI jumping */}
-                <View style={styles.messageArea}>
-                  {gameState.phase === 'finished' && gameState.winner ? (
-                    <View style={styles.winnerMessageContainer}>
-                      <Text style={styles.winnerMessage}>
-                        🎉 {gameState.winner.name} Wins! 🎉
-                      </Text>
-                    </View>
-                  ) : gameState.lastRollResult && gameState.lastRoll && !isRolling ? (
-                    <View style={styles.resultMessageContainer}>
-                      <Text style={styles.resultMessage}>
-                        {formatRollResult(gameState.lastRollResult)}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
+                {/* Winner Message */}
+                {gameState.phase === 'finished' && gameState.winner && (
+                  <View style={styles.winnerMessageContainer}>
+                    <Text style={styles.winnerMessage}>
+                      🎉 {gameState.winner.name} Wins! 🎉
+                    </Text>
+                  </View>
+                )}
 
                 {/* Control Buttons */}
-                <View style={styles.buttonsRow}>
+                <View style={styles.buttonsWrapper}>
                   <Button
-                    title={getRollButtonTitle()}
+                    title="Roll"
                     onPress={handleRollDice}
                     disabled={!canRoll || isRolling}
                     loading={isRolling}
-                    variant="primary"
+                    variant="secondary"
                     size="lg"
                     style={styles.rollButton}
+                    icon={<MaterialCommunityIcons name="dice-multiple" size={24} color={Colors.textPrimary} />}
                   />
-                  {gameState.phase !== 'setup' && (
-                    <Button
-                      title="Reset"
-                      onPress={handleResetGame}
-                      variant="outline"
-                      size="md"
-                      style={styles.resetButton}
-                    />
-                  )}
                 </View>
+
+                {/* Reset Icon - Lower Right Corner */}
+                {gameState.phase !== 'setup' && (
+                  <TouchableOpacity
+                    style={styles.resetIcon}
+                    onPress={handleResetGame}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.resetIconText}>🚫</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
           </View>
         </View>
+
+        {/* Roll History */}
+        <RollHistory
+          gameHistory={gameState.gameHistory}
+          playerNames={[gameState.players[0].name, gameState.players[1].name]}
+        />
       </SafeAreaView>
     </GradientBackground>
   );
@@ -574,6 +576,24 @@ const styles = StyleSheet.create({
   boardContainer: {
     flex: 1,
     padding: Spacing.md,
+  },
+  header: {
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.md,
+    marginBottom: Spacing.sm,
+    alignItems: 'center',
+    borderBottomWidth: 2,
+    borderBottomColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  headerTitle: {
+    color: Colors.textPrimary,
+    fontSize: Typography.xl,
+    fontWeight: Typography.extrabold,
+    letterSpacing: 1.5,
+    textAlign: 'center',
+    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   table: {
     flex: 1,
@@ -618,7 +638,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.xs,
     paddingHorizontal: Spacing.md,
-    marginTop: Spacing.xs,
+    marginTop: Spacing.md,
     marginBottom: Spacing.md,
     position: 'relative',
     justifyContent: 'center',
@@ -668,7 +688,12 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
   },
   diceContainer: {
-    // Dice have their own white background, no extra container needed
+    // Fixed height to prevent layout shifts during dice animation
+    // Dice are 80px (lg size) and scale to 1.2x (96px) during animation
+    // Add gap between dice (16px) and some extra space
+    height: 100,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: Spacing.sm,
   },
   rollTotalContainer: {
@@ -718,6 +743,25 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     fontSize: 8,
     marginTop: 1,
+  },
+  // Color variants for info boxes
+  infoLabelWin: {
+    color: '#FFD700', // Gold/Yellow
+  },
+  infoNumbersWin: {
+    color: '#FFD700', // Gold/Yellow
+  },
+  infoLabelCrapOut: {
+    color: '#ef4444', // Red
+  },
+  infoNumbersCrapOut: {
+    color: '#ef4444', // Red
+  },
+  infoLabelSevenOut: {
+    color: '#ef4444', // Red
+  },
+  infoNumbersSevenOut: {
+    color: '#ef4444', // Red
   },
   bottomSection: {
     gap: Spacing.xs,
@@ -774,31 +818,11 @@ const styles = StyleSheet.create({
   controlsContainer: {
     gap: Spacing.sm,
   },
-  messageArea: {
-    minHeight: 50, // Fixed height to prevent jumping
-    justifyContent: 'center',
-    marginBottom: Spacing.xs,
-  },
-  resultMessageContainer: {
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    borderWidth: 2,
-    borderColor: Colors.accent,
-    borderRadius: BorderRadius.sm,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    marginBottom: Spacing.xs,
-  },
-  resultMessage: {
-    color: Colors.textPrimary,
-    fontSize: Typography.base,
-    fontWeight: Typography.bold,
-    textAlign: 'center',
-  },
   winnerMessageContainer: {
     backgroundColor: 'rgba(251, 191, 36, 0.3)',
     borderWidth: 3,
     borderColor: Colors.gold,
-    borderRadius: BorderRadius.sm,
+    borderRadius: BorderRadius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     marginBottom: Spacing.sm,
@@ -810,17 +834,31 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     letterSpacing: 1,
   },
-  buttonsRow: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
+
+  buttonsWrapper: {
+    height: 80, // Fixed height to absorb any border/shadow changes
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'visible',
   },
   rollButton: {
-    minWidth: 140,
+    width: 180,
   },
-  resetButton: {
-    minWidth: 80,
+  resetIcon: {
+    position: 'absolute',
+    bottom: Spacing.sm,
+    right: Spacing.sm,
+    width: 44,
+    height: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+  },
+  resetIconText: {
+    fontSize: 18,
   },
 });
 

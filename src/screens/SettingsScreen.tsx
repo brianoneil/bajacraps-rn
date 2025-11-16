@@ -12,7 +12,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../components/ui/Button';
 import {
     Colors,
-    ComponentStyles,
     Spacing,
     Typography
 } from '../constants/design';
@@ -94,12 +93,15 @@ export function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView 
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.title}>Game Settings</Text>
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.title}>⚙️ Game Settings</Text>
+        </View>
 
         {/* Player Names */}
         <View style={styles.section}>
@@ -157,8 +159,8 @@ export function SettingsScreen() {
             <Switch
               value={gameSettings.soundEnabled}
               onValueChange={(value) => updateSettings({ soundEnabled: value })}
-              trackColor={{ false: Colors.surfaceLight, true: Colors.primary }}
-              thumbColor={gameSettings.soundEnabled ? Colors.primaryLight : Colors.textMuted}
+              trackColor={{ false: 'rgba(255, 255, 255, 0.2)', true: '#10b981' }}
+              thumbColor={gameSettings.soundEnabled ? Colors.textPrimary : '#888'}
             />
           </View>
 
@@ -167,8 +169,8 @@ export function SettingsScreen() {
             <Switch
               value={gameSettings.hapticEnabled}
               onValueChange={(value) => updateSettings({ hapticEnabled: value })}
-              trackColor={{ false: Colors.surfaceLight, true: Colors.primary }}
-              thumbColor={gameSettings.hapticEnabled ? Colors.primaryLight : Colors.textMuted}
+              trackColor={{ false: 'rgba(255, 255, 255, 0.2)', true: '#10b981' }}
+              thumbColor={gameSettings.hapticEnabled ? Colors.textPrimary : '#888'}
             />
           </View>
         </View>
@@ -225,70 +227,107 @@ export function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#1a1a1a', // Dark background like the board screen
   },
   scrollContent: {
     padding: Spacing.lg,
-    gap: Spacing.xl,
+    gap: Spacing.md,
+  },
+  header: {
+    backgroundColor: '#0a5c3a', // Green felt
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderWidth: 2,
+    borderColor: Colors.textPrimary,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
   title: {
     color: Colors.textPrimary,
-    fontSize: Typography['3xl'],
-    fontWeight: Typography.bold,
+    fontSize: Typography['2xl'],
+    fontWeight: Typography.extrabold,
+    letterSpacing: 1.5,
     textAlign: 'center',
-    marginBottom: Spacing.lg,
+    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   section: {
-    ...ComponentStyles.card,
+    backgroundColor: '#0a5c3a', // Green felt
+    padding: Spacing.lg,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: Colors.textPrimary,
     gap: Spacing.md,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
   sectionTitle: {
-    color: Colors.textPrimary,
-    fontSize: Typography.lg,
-    fontWeight: Typography.semibold,
+    color: '#FFD700', // Gold color
+    fontSize: Typography.xl,
+    fontWeight: Typography.bold,
     marginBottom: Spacing.sm,
+    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
   inputContainer: {
     gap: Spacing.xs,
   },
   inputLabel: {
-    color: Colors.textSecondary,
-    fontSize: Typography.sm,
-    fontWeight: Typography.medium,
-  },
-  textInput: {
-    backgroundColor: Colors.background,
     color: Colors.textPrimary,
     fontSize: Typography.base,
+    fontWeight: Typography.semibold,
+  },
+  textInput: {
+    backgroundColor: 'rgba(0, 0, 0, 0.3)', // Semi-transparent dark background
+    color: Colors.textPrimary,
+    fontSize: Typography.lg,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.surfaceLight,
+    paddingVertical: Spacing.md,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
   },
   switchContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
+    backgroundColor: 'rgba(0, 0, 0, 0.2)',
+    borderRadius: 4,
   },
   switchLabel: {
     color: Colors.textPrimary,
-    fontSize: Typography.base,
+    fontSize: Typography.lg,
+    fontWeight: Typography.semibold,
   },
   gameStatus: {
-    backgroundColor: Colors.background,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
     padding: Spacing.md,
-    borderRadius: 8,
-    gap: Spacing.xs,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    gap: Spacing.sm,
   },
   gameStatusText: {
-    color: Colors.textSecondary,
-    fontSize: Typography.sm,
+    color: Colors.textPrimary,
+    fontSize: Typography.base,
     fontFamily: Typography.monospace,
   },
   buttonsContainer: {
     gap: Spacing.md,
-    alignItems: 'center',
+    alignItems: 'stretch',
+    marginTop: Spacing.md,
   },
 });

@@ -1,19 +1,19 @@
 import React from 'react';
-import { 
-  TouchableOpacity, 
-  Text, 
-  StyleSheet, 
-  ActivityIndicator,
-  ViewStyle,
-  TextStyle 
+import {
+    ActivityIndicator,
+    StyleSheet,
+    Text,
+    TextStyle,
+    TouchableOpacity,
+    View,
+    ViewStyle
 } from 'react-native';
-import { 
-  Colors, 
-  Typography, 
-  Spacing, 
-  BorderRadius, 
-  Shadows,
-  Layout 
+import {
+    BorderRadius,
+    Colors,
+    Layout,
+    Spacing,
+    Typography
 } from '../../constants/design';
 
 interface ButtonProps {
@@ -25,6 +25,7 @@ interface ButtonProps {
   loading?: boolean;
   style?: ViewStyle;
   textStyle?: TextStyle;
+  icon?: React.ReactNode;
 }
 
 export function Button({
@@ -36,6 +37,7 @@ export function Button({
   loading = false,
   style,
   textStyle,
+  icon,
 }: ButtonProps) {
   const buttonStyle = [
     styles.base,
@@ -61,12 +63,15 @@ export function Button({
       activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator 
-          color={variant === 'outline' ? Colors.primary : Colors.textPrimary} 
-          size="small" 
+        <ActivityIndicator
+          color={variant === 'outline' ? Colors.textPrimary : Colors.textPrimary}
+          size="small"
         />
       ) : (
-        <Text style={buttonTextStyle}>{title}</Text>
+        <View style={styles.content}>
+          {icon && <View style={styles.iconContainer}>{icon}</View>}
+          <Text style={buttonTextStyle}>{title}</Text>
+        </View>
       )}
     </TouchableOpacity>
   );
@@ -74,27 +79,36 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: BorderRadius.lg,
+    borderRadius: BorderRadius.md,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: Layout.minTouchTarget,
-    ...Shadows.md,
+    borderWidth: 2,
+    borderColor: Colors.textPrimary,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    elevation: 3,
   },
-  
+
   // Variants
   primary: {
-    backgroundColor: Colors.primary,
+    backgroundColor: '#667eea',
+    borderColor: Colors.textPrimary,
   },
   secondary: {
-    backgroundColor: Colors.secondary,
+    backgroundColor: '#10b981',
+    borderColor: Colors.textPrimary,
   },
   accent: {
-    backgroundColor: Colors.accent,
+    backgroundColor: '#f59e0b',
+    borderColor: Colors.textPrimary,
   },
   outline: {
     backgroundColor: 'transparent',
     borderWidth: 2,
-    borderColor: Colors.primary,
+    borderColor: Colors.textPrimary,
   },
   
   // Sizes
@@ -122,8 +136,9 @@ const styles = StyleSheet.create({
   
   // Text styles
   text: {
-    fontWeight: Typography.semibold,
+    fontWeight: Typography.bold,
     textAlign: 'center',
+    letterSpacing: 0.5,
   },
   text_primary: {
     color: Colors.textPrimary,
@@ -135,7 +150,7 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
   },
   text_outline: {
-    color: Colors.primary,
+    color: Colors.textPrimary,
   },
   
   // Text sizes
@@ -151,5 +166,16 @@ const styles = StyleSheet.create({
   
   disabledText: {
     color: Colors.textMuted,
+  },
+
+  // Icon and content layout
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+  },
+  iconContainer: {
+    // Icon wrapper
   },
 });
