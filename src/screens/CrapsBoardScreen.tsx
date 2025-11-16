@@ -123,8 +123,11 @@ export function CrapsBoardScreen() {
     if (highlightedBox && infoBoxLayouts[highlightedBox]) {
       const layout = infoBoxLayouts[highlightedBox];
       // Add the bottomInfoArea offset to get position relative to table
-      const targetX = bottomInfoAreaOffset.x + layout.x + layout.width / 2;
-      const targetY = bottomInfoAreaOffset.y + layout.y + layout.height / 2;
+      // Position marker in the bottom right corner of the box
+      const markerSize = 20;
+      const paddingFromEdge = 10; // Distance from right and bottom edges
+      const targetX = bottomInfoAreaOffset.x + layout.x + layout.width - paddingFromEdge - markerSize / 2;
+      const targetY = bottomInfoAreaOffset.y + layout.y + layout.height - paddingFromEdge - markerSize / 2;
 
       console.log(`🎯 Highlight marker target for ${highlightedBox}:`, {
         layoutX: layout.x,
@@ -471,14 +474,14 @@ export function CrapsBoardScreen() {
                   transform: [
                     { translateX: highlightPosition.x },
                     { translateY: highlightPosition.y },
-                    { translateX: -20 }, // Half of marker size (40/2)
-                    { translateY: -20 }, // Half of marker size (40/2)
+                    { translateX: -10 }, // Half of marker size (20/2)
+                    { translateY: -10 }, // Half of marker size (20/2)
                   ],
                 },
               ]}
               pointerEvents="none"
             >
-              <HighlightMarker size={40} />
+              <HighlightMarker size={20} />
             </Animated.View>
 
             {/* Player Info and Controls */}

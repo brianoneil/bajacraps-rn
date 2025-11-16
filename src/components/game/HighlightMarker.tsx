@@ -6,31 +6,24 @@ interface HighlightMarkerProps {
   size?: number;
 }
 
-export function HighlightMarker({ size = 40 }: HighlightMarkerProps) {
+export function HighlightMarker({ size = 20 }: HighlightMarkerProps) {
   return (
-    <View style={[styles.container, { width: size, height: size, borderRadius: size / 2 }]}>
-      <View style={[styles.innerRing, { width: size - 8, height: size - 8, borderRadius: (size - 8) / 2 }]} />
-    </View>
+    <View style={[styles.container, { width: size, height: size, borderRadius: size / 2 }]} />
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'transparent',
-    borderWidth: 4,
-    borderColor: Colors.gold,
+    backgroundColor: '#ef4444', // Red color to stand out
+    borderWidth: 2,
+    borderColor: Colors.textPrimary,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: Colors.gold,
+    shadowColor: '#ef4444',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 10,
-    elevation: 10,
-  },
-  innerRing: {
-    backgroundColor: 'transparent',
-    borderWidth: 2,
-    borderColor: Colors.gold,
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+    elevation: 8,
   },
 });
 
