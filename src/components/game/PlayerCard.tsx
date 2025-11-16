@@ -3,12 +3,13 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import {
     BorderRadius,
     Colors,
-    ComponentStyles,
     Shadows,
     Spacing,
     Typography
 } from '../../constants/design';
 import { Player } from '../../types/game';
+import { AnimatedGlow } from '../ui/AnimatedGlow';
+import { GlassCard } from '../ui/GlassCard';
 
 interface PlayerCardProps {
   player: Player;
@@ -57,12 +58,16 @@ export function PlayerCard({
     });
   }, [player.score, player.name, isLeading, isActive]);
 
+  const glowColor = isLeading ? 'gold' : isActive ? 'pink' : 'blue';
+  
   return (
-    <View style={[
-      compact ? styles.compactContainer : styles.container,
-      isActive && (compact ? styles.compactActiveContainer : styles.activeContainer),
-      isLeading && (compact ? styles.compactLeadingContainer : styles.leadingContainer),
-    ]}>
+    <AnimatedGlow color={glowColor} intensity={isActive || isLeading ? 0.4 : 0.2}>
+      <GlassCard glow={isActive || isLeading} glowColor={glowColor}>
+        <View style={[
+          compact ? styles.compactContainer : styles.container,
+          isActive && (compact ? styles.compactActiveContainer : styles.activeContainer),
+          isLeading && (compact ? styles.compactLeadingContainer : styles.leadingContainer),
+        ]}>
       {/* Compact badges */}
       {compact && (isLeading || isActive) && (
         <View style={styles.compactBadges}>
@@ -131,49 +136,41 @@ export function PlayerCard({
         </Text>
       </View>
     </View>
+      </GlassCard>
+    </AnimatedGlow>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    ...ComponentStyles.card,
     minWidth: 150,
     alignItems: 'center',
     position: 'relative',
-    borderWidth: 2,
-    borderColor: 'transparent',
   },
   compactContainer: {
-    backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.md,
     padding: Spacing.sm,
     alignItems: 'center',
     position: 'relative',
-    borderWidth: 2,
-    borderColor: 'transparent',
     flex: 1,
     maxWidth: 120,
-    ...Shadows.sm,
   },
   activeContainer: {
-    borderColor: Colors.accent,
-    backgroundColor: Colors.surfaceLight,
+    // Glassmorphism handled by parent components
   },
   compactActiveContainer: {
-    borderColor: Colors.accent,
-    backgroundColor: Colors.surfaceLight,
+    // Glassmorphism handled by parent components
   },
   leadingContainer: {
-    borderColor: Colors.success,
+    // Glassmorphism handled by parent components
   },
   compactLeadingContainer: {
-    borderColor: Colors.success,
+    // Glassmorphism handled by parent components
   },
   leadingBadge: {
     position: 'absolute',
     top: -8,
     left: -8,
-    backgroundColor: Colors.success,
+    backgroundColor: Colors.gold,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 2,
     borderRadius: BorderRadius.sm,
@@ -215,8 +212,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   compactNameContainer: {
-    marginBottom: Spacing.xs,
-    minHeight: 30,
+    marginBottom: 2,
+    minHeight: 24,
     justifyContent: 'center',
   },
   nameEditContainer: {
@@ -293,6 +290,6 @@ const styles = StyleSheet.create({
     color: Colors.accent,
   },
   leadingScore: {
-    color: Colors.success,
+    color: Colors.gold,
   },
 });

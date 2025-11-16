@@ -9,6 +9,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedDice } from '../components/game/AnimatedDice';
 import { GameControls } from '../components/game/GameControls';
 import { PlayerCard } from '../components/game/PlayerCard';
+import { PointDisplay } from '../components/game/PointDisplay';
+import { AnimatedGlow } from '../components/ui/AnimatedGlow';
+import { GlassCard } from '../components/ui/GlassCard';
+import { GradientBackground } from '../components/ui/GradientBackground';
 import {
     BorderRadius,
     Colors,
@@ -58,16 +62,23 @@ export function GameScreen() {
   const diceSize = getResponsiveDiceSize();
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
+    <GradientBackground>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
 
-      <View style={styles.content}>
-        {/* Compact Header */}
+        <View style={styles.content}>
+        {/* Enhanced Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>Baja Craps</Text>
-          {gameState.phase === 'setup' && (
-            <Text style={styles.subtitle}>Target: {gameState.targetScore} pts</Text>
-          )}
+          <AnimatedGlow color="blue" intensity={0.4}>
+            <GlassCard glow={true} glowColor="blue">
+              <View style={styles.titleContainer}>
+                <Text style={styles.title}>🎲 Baja Craps</Text>
+                {gameState.phase === 'setup' && (
+                  <Text style={styles.subtitle}>Target: {gameState.targetScore} pts</Text>
+                )}
+              </View>
+            </GlassCard>
+          </AnimatedGlow>
         </View>
 
         {/* Players Section - Horizontal Layout */}
@@ -98,34 +109,47 @@ export function GameScreen() {
         {/* Game Status Bar - Fixed height */}
         <View style={styles.statusBarContainer}>
           {gameState.phase === 'playing' && (
-            <View style={styles.statusBar}>
-              <Text style={styles.currentPlayerText}>
-                {gameState.players[gameState.currentPlayerIndex].name}'s Turn
-              </Text>
-              <Text style={styles.pointText}>
-                {gameState.establishedNumber ? `Point: ${gameState.establishedNumber}` : ' '}
-              </Text>
-            </View>
+            <GlassCard>
+              <View style={styles.statusBar}>
+                <Text style={styles.currentPlayerText}>
+                  {gameState.players[gameState.currentPlayerIndex].name}'s Turn
+                </Text>
+              </View>
+            </GlassCard>
           )}
         </View>
 
-        {/* Dice Section - Responsive */}
-        <View style={styles.diceSection}>
-          <AnimatedDice
-            roll={isRolling ? null : gameState.lastRoll}
-            isRolling={isRolling}
-            size={diceSize}
-            onValuesSet={handleDiceValuesSet}
-          />
+        {/* Point Display */}
+        <PointDisplay 
+          point={gameState.establishedNumber} 
+          isVisible={gameState.phase === 'playing' && gameState.establishedNumber !== null} 
+        />
 
-          {/* Fixed space for roll total */}
-          <Text style={styles.rollTotal}>
-            {displayedDiceValues && showTotal
-              ? `Total: ${displayedDiceValues.die1 + displayedDiceValues.die2}`
-              : ' '
-            }
-          </Text>
-        </View>
+        {/* Dice Section - Enhanced */}
+        <AnimatedGlow color="blue" intensity={0.3}>
+          <GlassCard glow={true} glowColor="blue">
+            <View style={styles.diceSection}>
+              <View style={styles.diceContainer}>
+                <AnimatedDice
+                  roll={isRolling ? null : gameState.lastRoll}
+                  isRolling={isRolling}
+                  size={diceSize}
+                  onValuesSet={handleDiceValuesSet}
+                />
+              </View>
+
+              {/* Roll total with enhanced styling */}
+              <View style={styles.rollTotalContainer}>
+                <Text style={styles.rollTotal}>
+                  {displayedDiceValues && showTotal
+                    ? `Total: ${displayedDiceValues.die1 + displayedDiceValues.die2}`
+                    : ' '
+                  }
+                </Text>
+              </View>
+            </View>
+          </GlassCard>
+        </AnimatedGlow>
 
         {/* Game Controls - Always visible */}
         <View style={styles.controlsSection}>
@@ -135,28 +159,35 @@ export function GameScreen() {
         {/* Setup Instructions - Fixed space */}
         <View style={styles.setupHintContainer}>
           {gameState.phase === 'setup' && (
-            <Text style={styles.setupHint}>
-              Tap player names to edit • Go to Settings to change target score
-            </Text>
+            <GlassCard>
+              <Text style={styles.setupHint}>
+                Tap player names to edit • Go to Settings to change target score
+              </Text>
+            </GlassCard>
           )}
         </View>
-      </View>
-    </SafeAreaView>
+        </View>
+      </SafeAreaView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
   },
   content: {
     flex: 1,
-    padding: Spacing.md,
+    padding: Spacing.sm,
     justifyContent: 'space-between',
   },
   header: {
     alignItems: 'center',
+    paddingVertical: Spacing.sm,
+    marginBottom: Spacing.xs,
+  },
+  titleContainer: {
+    paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
   },
   title: {
@@ -166,74 +197,83 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    color: Colors.textSecondary,
-    fontSize: Typography.sm,
+    color: Colors.accent,
+    fontSize: Typography.base,
     textAlign: 'center',
-    marginTop: 2,
+    marginTop: Spacing.xs,
+    fontWeight: Typography.semibold,
   },
   playersSection: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.xs,
+    marginBottom: Spacing.xs,
   },
   vsContainer: {
     backgroundColor: Colors.accent,
-    paddingVertical: Spacing.xs,
-    paddingHorizontal: Spacing.sm,
-    borderRadius: BorderRadius.sm,
-    marginHorizontal: Spacing.xs,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    marginHorizontal: Spacing.sm,
+    ...Shadows.sm,
+    borderWidth: 2,
+    borderColor: Colors.accentDark,
   },
   vsText: {
     color: Colors.textPrimary,
-    fontSize: Typography.sm,
+    fontSize: Typography.base,
     fontWeight: Typography.bold,
     textAlign: 'center',
   },
   statusBarContainer: {
-    minHeight: 50, // Fixed height to prevent jumping
+    minHeight: 40, // Fixed height to prevent jumping
     justifyContent: 'center',
-    marginVertical: Spacing.sm,
+    marginVertical: Spacing.xs,
   },
   statusBar: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    borderRadius: BorderRadius.md,
   },
   currentPlayerText: {
     color: Colors.accent,
     fontSize: Typography.base,
     fontWeight: Typography.semibold,
   },
-  pointText: {
-    color: Colors.textPrimary,
-    fontSize: Typography.base,
-    fontWeight: Typography.bold,
-    fontFamily: Typography.monospace,
-  },
   diceSection: {
     alignItems: 'center',
-    backgroundColor: Colors.tableGreen,
-    borderRadius: BorderRadius.lg,
     paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.sm,
     marginVertical: Spacing.sm,
-    ...Shadows.md,
+  },
+  diceContainer: {
+    backgroundColor: Colors.diceWhite,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.sm,
+    marginBottom: Spacing.sm,
+    ...Shadows.sm,
+  },
+  rollTotalContainer: {
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.sm,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    ...Shadows.sm,
   },
   rollTotal: {
     color: Colors.textPrimary,
     fontSize: Typography.lg,
-    fontWeight: Typography.semibold,
-    marginTop: Spacing.sm,
+    fontWeight: Typography.bold,
     textAlign: 'center',
-    minHeight: 24, // Fixed height to prevent jumping
+    minHeight: 24,
+    fontFamily: Typography.monospace,
   },
   controlsSection: {
     alignItems: 'center',
-    paddingVertical: Spacing.sm,
+    paddingVertical: Spacing.xs,
   },
   setupHintContainer: {
     minHeight: 30, // Fixed height to prevent jumping

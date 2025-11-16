@@ -3,46 +3,64 @@
  */
 
 export const Colors = {
-  // Primary colors
-  primary: '#2E7D32', // Green for craps table
-  primaryLight: '#4CAF50',
-  primaryDark: '#1B5E20',
+  // Primary colors - Modern gradient scheme
+  primary: '#667eea', // Modern blue-purple
+  primaryLight: '#764ba2',
+  primaryDark: '#4c63d2',
   
-  // Secondary colors
-  secondary: '#D32F2F', // Red for dice
-  secondaryLight: '#F44336',
-  secondaryDark: '#B71C1C',
+  // Secondary colors - Vibrant accent
+  secondary: '#f093fb', // Pink gradient
+  secondaryLight: '#f5576c',
+  secondaryDark: '#4facfe',
   
-  // Accent colors
-  accent: '#FF9800', // Orange for highlights
-  accentLight: '#FFB74D',
-  accentDark: '#F57C00',
+  // Accent colors - Electric
+  accent: '#00d4ff', // Electric blue
+  accentLight: '#00a8ff',
+  accentDark: '#0099cc',
   
-  // Neutral colors
-  background: '#0D1B2A', // Dark blue background
-  surface: '#1B263B',
-  surfaceLight: '#415A77',
+  // Neutral colors - Dark modern theme
+  background: '#0a0e27', // Deep dark blue
+  surface: '#1a1d3a',
+  surfaceLight: '#2d3142',
+  surfaceGlass: 'rgba(255, 255, 255, 0.1)',
   
   // Text colors
-  textPrimary: '#FFFFFF',
-  textSecondary: '#E0E1DD',
-  textMuted: '#778DA9',
+  textPrimary: '#ffffff',
+  textSecondary: '#e2e8f0',
+  textMuted: '#94a3b8',
   
-  // Status colors
-  success: '#4CAF50',
-  warning: '#FF9800',
-  error: '#F44336',
-  info: '#2196F3',
+  // Status colors - Modern
+  success: '#10b981', // Emerald
+  warning: '#f59e0b', // Amber
+  error: '#ef4444', // Red
+  info: '#3b82f6', // Blue
   
-  // Dice colors
-  diceWhite: '#FFFFFF',
-  diceDots: '#000000',
-  diceShadow: 'rgba(0, 0, 0, 0.3)',
+  // Dice colors - Enhanced
+  diceWhite: '#ffffff',
+  diceDots: '#1f2937',
+  diceShadow: 'rgba(0, 0, 0, 0.4)',
+  diceGradient: ['#ffffff', '#f8fafc'],
   
-  // Game table colors
-  tableGreen: '#0F5132',
-  tableFelt: '#1B5E20',
-  tableEdge: '#8D6E63',
+  // Game table colors - Modern felt
+  tableGreen: '#064e3b',
+  tableFelt: '#065f46',
+  tableEdge: '#a78bfa',
+  tableGradient: ['#064e3b', '#065f46', '#047857'],
+  
+  // Enhanced accent colors - Metallic
+  gold: '#fbbf24',
+  goldLight: '#fde68a',
+  goldDark: '#d97706',
+  goldGradient: ['#fbbf24', '#f59e0b'],
+  
+  // Glassmorphism
+  glass: 'rgba(255, 255, 255, 0.1)',
+  glassBorder: 'rgba(255, 255, 255, 0.2)',
+  
+  // Neon effects
+  neon: '#00ffff',
+  neonPink: '#ff00ff',
+  neonGreen: '#00ff00',
 } as const;
 
 export const Typography = {
@@ -127,6 +145,36 @@ export const Shadows = {
     shadowOpacity: 0.37,
     shadowRadius: 7.49,
     elevation: 12,
+  },
+  // Modern glow effects
+  glow: {
+    shadowColor: '#00d4ff',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 10,
+    elevation: 0,
+  },
+  glowGold: {
+    shadowColor: '#fbbf24',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+    elevation: 0,
+  },
+  glowPink: {
+    shadowColor: '#f093fb',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+    elevation: 0,
+  },
+  // Glassmorphism
+  glass: {
+    shadowColor: '#fff',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.1,
+    shadowRadius: 20,
+    elevation: 0,
   },
 } as const;
 

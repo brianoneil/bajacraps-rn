@@ -1,14 +1,14 @@
 import React from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import {
-    BorderRadius,
     Colors,
-    Shadows,
     Spacing,
     Typography
 } from '../../constants/design';
 import { useGame } from '../../contexts/GameContext';
+import { AnimatedGlow } from '../ui/AnimatedGlow';
 import { Button } from '../ui/Button';
+import { GlassCard } from '../ui/GlassCard';
 
 interface GameControlsProps {
   // No props needed - component manages its own state
@@ -57,56 +57,66 @@ export function GameControls() {
   const isGameFinished = gameState.phase === 'finished';
 
   return (
-    <View style={styles.container}>
-      {/* Fixed height message area - always present */}
-      <View style={styles.messageArea}>
-        {isGameFinished && gameState.winner ? (
-          <View style={styles.winnerContainer}>
-            <Text style={styles.winnerLabel}>🎉 {gameState.winner.name} Wins! 🎉</Text>
+    <AnimatedGlow color="blue" intensity={0.3}>
+      <GlassCard glow={true} glowColor="blue">
+        <View style={styles.container}>
+          {/* Fixed height message area - always present */}
+          <View style={styles.messageArea}>
+            {isGameFinished && gameState.winner ? (
+              <AnimatedGlow color="gold" intensity={0.6}>
+                <GlassCard glow={true} glowColor="gold">
+                  <View style={styles.winnerContainer}>
+                    <Text style={styles.winnerLabel}>🎉 {gameState.winner.name} Wins! 🎉</Text>
+                  </View>
+                </GlassCard>
+              </AnimatedGlow>
+            ) : (
+              <GlassCard>
+                <Text style={styles.lastRollResult}>
+                  {(() => {
+                    const shouldShowMessage = gameState.lastRollResult && gameState.lastRoll && !isRolling;
+                    console.log('🎮 GameControls message display logic:', {
+                      lastRollResult: gameState.lastRollResult,
+                      lastRoll: gameState.lastRoll,
+                      isRolling: isRolling,
+                      shouldShowMessage: shouldShowMessage
+                    });
+
+                    return shouldShowMessage ? formatRollResult(gameState.lastRollResult) : ' ';
+                  })()}
+                </Text>
+              </GlassCard>
+            )}
           </View>
-        ) : (
-          <Text style={styles.lastRollResult}>
-            {(() => {
-              const shouldShowMessage = gameState.lastRollResult && gameState.lastRoll && !isRolling;
-              console.log('🎮 GameControls message display logic:', {
-                lastRollResult: gameState.lastRollResult,
-                lastRoll: gameState.lastRoll,
-                isRolling: isRolling,
-                shouldShowMessage: shouldShowMessage
-              });
 
-              return shouldShowMessage ? formatRollResult(gameState.lastRollResult) : ' ';
-            })()}
-          </Text>
-        )}
-      </View>
-
-      {/* Control buttons */}
-      <View style={styles.buttonsContainer}>
-        <Button
-          title={getRollButtonTitle()}
-          onPress={handleRollDice}
-          disabled={!canRoll || isRolling}
-          loading={isRolling}
-          variant="primary"
-          size="lg"
-          style={styles.rollButton}
-        />
-
-        {/* Fixed space for reset button */}
-        <View style={styles.resetButtonSpace}>
-          {gameState.phase !== 'setup' && (
+          {/* Control buttons */}
+          <View style={styles.buttonsContainer}>
             <Button
-              title="Reset"
-              onPress={handleResetGame}
-              variant="outline"
-              size="sm"
-              style={styles.resetButton}
+              title={getRollButtonTitle()}
+              onPress={handleRollDice}
+              disabled={!canRoll || isRolling}
+              loading={isRolling}
+              variant="primary"
+              size="lg"
+              style={styles.rollButton}
             />
-          )}
+
+            {/* Fixed space for reset button */}
+            <View style={styles.resetButtonSpace}>
+              {gameState.phase !== 'setup' && (
+                <Button
+                  title="Reset"
+                  onPress={handleResetGame}
+                  variant="outline"
+                  size="sm"
+                  style={styles.resetButton}
+                />
+              )}
+            </View>
+          </View>
         </View>
-      </View>
-    </View>
+      </GlassCard>
+    </AnimatedGlow>
   );
 }
 
@@ -148,7 +158,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   messageArea: {
-    minHeight: 50, // Fixed height to prevent jumping
+    minHeight: 40, // Fixed height to prevent jumping
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.xs,
@@ -156,17 +166,16 @@ const styles = StyleSheet.create({
   lastRollResult: {
     color: Colors.accent,
     fontSize: Typography.base,
-    fontWeight: Typography.semibold,
+    fontWeight: Typography.bold,
     textAlign: 'center',
-    minHeight: 20, // Ensure consistent height even when empty
+    minHeight: 20,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
   },
   winnerContainer: {
-    backgroundColor: Colors.success,
-    borderRadius: BorderRadius.lg,
     alignItems: 'center',
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
-    ...Shadows.md,
   },
   winnerLabel: {
     color: Colors.textPrimary,
@@ -179,7 +188,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 50, // Fixed height for button area
+    minHeight: 40, // Fixed height for button area
   },
   rollButton: {
     minWidth: 160, // Increased to accommodate "Start Game" and "Roll Dice" without jumping

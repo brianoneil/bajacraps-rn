@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { BorderRadius, Colors, Layout, Shadows } from '../../constants/design';
 import { DiceFace as DiceFaceType } from '../../types/game';
-import { Colors, Layout, BorderRadius, Shadows } from '../../constants/design';
 
 interface DiceFaceProps {
   value: DiceFaceType;
@@ -115,14 +115,24 @@ function getDotPositions(
 const styles = StyleSheet.create({
   dice: {
     backgroundColor: Colors.diceWhite,
-    borderRadius: BorderRadius.md,
-    ...Shadows.lg,
+    borderRadius: BorderRadius.lg,
+    ...Shadows.xl,
     position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 3,
+    borderColor: Colors.accent,
+    // Add subtle gradient effect
+    shadowColor: Colors.accent,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
   dot: {
     backgroundColor: Colors.diceDots,
     position: 'absolute',
+    ...Shadows.md,
+    borderRadius: 2,
   },
 });
