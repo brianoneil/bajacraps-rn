@@ -9,7 +9,14 @@ interface LastRollMarkerProps {
 export function LastRollMarker({ size = 24 }: LastRollMarkerProps) {
   return (
     <View style={[styles.container, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Text style={[styles.text, { fontSize: size * 0.28 }]}>LAST</Text>
+      <Text
+        style={[styles.text, { fontSize: size * 0.28 }]}
+        allowFontScaling={false}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
+        LAST
+      </Text>
     </View>
   );
 }

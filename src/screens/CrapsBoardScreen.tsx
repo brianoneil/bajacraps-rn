@@ -25,12 +25,14 @@ import {
   Spacing,
   Typography,
 } from '../constants/design';
+import { useConnection } from '../contexts/ConnectionContext';
 import { useGame } from '../contexts/GameContext';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export function CrapsBoardScreen() {
-  const { gameState, rollDice, resetGame, isRolling } = useGame();
+  const { gameState, rollDice, resetGame, isRolling, isOnlineMode, isMyTurn } = useGame();
+  const { isConnected } = useConnection();
   const router = useRouter();
   const [boxLayouts, setBoxLayouts] = React.useState<{ [key: number]: { x: number; y: number; width: number; height: number } }>({});
   const [infoBoxLayouts, setInfoBoxLayouts] = React.useState<{ win?: any; crapOut?: any; sevenOut?: any }>({});
@@ -48,6 +50,9 @@ export function CrapsBoardScreen() {
   const markerOpacity = React.useRef(new Animated.Value(1)).current;
   const markerScale = React.useRef(new Animated.Value(1)).current;
 
+  // Pulsing dot animation for online indicator
+  const pulseAnim = React.useRef(new Animated.Value(1)).current;
+
   const highlightPosition = React.useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const highlightOpacity = React.useRef(new Animated.Value(0)).current;
 
@@ -62,6 +67,30 @@ export function CrapsBoardScreen() {
   const handleDiceValuesSet = React.useCallback((values: {die1: number, die2: number}) => {
     setDisplayedDiceValues(values);
   }, []);
+
+  // Pulsing animation for online indicator
+  React.useEffect(() => {
+    if (isConnected) {
+      const pulse = Animated.loop(
+        Animated.sequence([
+          Animated.timing(pulseAnim, {
+            toValue: 0.3,
+            duration: 1000,
+            useNativeDriver: true,
+          }),
+          Animated.timing(pulseAnim, {
+            toValue: 1,
+            duration: 1000,
+            useNativeDriver: true,
+          }),
+        ])
+      );
+      pulse.start();
+      return () => pulse.stop();
+    } else {
+      pulseAnim.setValue(1);
+    }
+  }, [isConnected, pulseAnim]);
 
   // Determine which info box to highlight based on last roll result
   React.useEffect(() => {
@@ -329,18 +358,6 @@ export function CrapsBoardScreen() {
     );
   };
 
-  const handleCreateGame = () => {
-    setShowOnlineModal(false);
-    // TODO: Implement create game logic
-    Alert.alert('Create Game', 'Create game functionality coming soon!');
-  };
-
-  const handleJoinGame = () => {
-    setShowOnlineModal(false);
-    // TODO: Implement join game logic
-    Alert.alert('Join Game', 'Join game functionality coming soon!');
-  };
-
   const getRollButtonTitle = () => {
     if (gameState.phase === 'setup') {
       return 'Start Game';
@@ -348,13 +365,20 @@ export function CrapsBoardScreen() {
     if (gameState.phase === 'finished') {
       return 'Game Over';
     }
+    if (isRolling && isOnlineMode && !isMyTurn) {
+      return 'Opponent Rolling...';
+    }
     if (isRolling) {
       return 'Rolling...';
     }
-    return 'Roll Dice';
+    if (isOnlineMode && !isMyTurn) {
+      return "Opponent's Turn";
+    }
+    return 'Roll';
   };
 
-  const canRoll = gameState.phase === 'playing' || gameState.phase === 'setup';
+  const canRoll = (gameState.phase === 'playing' || gameState.phase === 'setup') &&
+                  (!isOnlineMode || isMyTurn);
 
 
 
@@ -366,7 +390,7 @@ export function CrapsBoardScreen() {
           <View style={styles.table} ref={tableRef}>
             {/* Header - inside the table */}
             <View style={styles.header}>
-              <Text style={styles.headerTitle}>🎲 Baja Craps</Text>
+              <Text style={styles.headerTitle} allowFontScaling={false}>🎲 Baja Craps</Text>
             </View>
 
             {/* Point Numbers Row - Top */}
@@ -378,7 +402,7 @@ export function CrapsBoardScreen() {
                   onLayout={(event) => handleBoxLayout(number, event)}
                 >
                   <View style={styles.pointBox}>
-                    <Text style={styles.pointNumber}>{number}</Text>
+                    <Text style={styles.pointNumber} allowFontScaling={false}>{number}</Text>
                   </View>
                 </View>
               ))}
@@ -412,7 +436,7 @@ export function CrapsBoardScreen() {
                   onLayout={(event) => handleBoxLayout(number, event)}
                 >
                   <View style={styles.otherBox}>
-                    <Text style={styles.otherNumber}>{number}</Text>
+                    <Text style={styles.otherNumber} allowFontScaling={false}>{number}</Text>
                   </View>
                 </View>
               ))}
@@ -458,27 +482,27 @@ export function CrapsBoardScreen() {
                 style={styles.infoBox}
                 onLayout={(e) => handleInfoBoxLayout('win', e)}
               >
-                <Text style={[styles.infoLabel, styles.infoLabelWin]}>WIN</Text>
-                <Text style={[styles.infoNumbers, styles.infoNumbersWin]}>7 or 11</Text>
-                <Text style={styles.infoSubtext}>(No Point)</Text>
+                <Text style={[styles.infoLabel, styles.infoLabelWin]} allowFontScaling={false}>WIN</Text>
+                <Text style={[styles.infoNumbers, styles.infoNumbersWin]} allowFontScaling={false}>7 or 11</Text>
+                <Text style={styles.infoSubtext} allowFontScaling={false}>(No Point)</Text>
               </View>
 
               <View
                 style={styles.infoBox}
                 onLayout={(e) => handleInfoBoxLayout('crapOut', e)}
               >
-                <Text style={[styles.infoLabel, styles.infoLabelCrapOut]}>CRAP OUT</Text>
-                <Text style={[styles.infoNumbers, styles.infoNumbersCrapOut]}>2, 3, 12</Text>
-                <Text style={styles.infoSubtext}>(No Point)</Text>
+                <Text style={[styles.infoLabel, styles.infoLabelCrapOut]} allowFontScaling={false}>CRAP OUT</Text>
+                <Text style={[styles.infoNumbers, styles.infoNumbersCrapOut]} allowFontScaling={false}>2, 3, 12</Text>
+                <Text style={styles.infoSubtext} allowFontScaling={false}>(No Point)</Text>
               </View>
 
               <View
                 style={styles.infoBox}
                 onLayout={(e) => handleInfoBoxLayout('sevenOut', e)}
               >
-                <Text style={[styles.infoLabel, styles.infoLabelSevenOut]}>SEVEN OUT</Text>
-                <Text style={[styles.infoNumbers, styles.infoNumbersSevenOut]}>7</Text>
-                <Text style={styles.infoSubtext}>(With Point)</Text>
+                <Text style={[styles.infoLabel, styles.infoLabelSevenOut]} allowFontScaling={false}>SEVEN OUT</Text>
+                <Text style={[styles.infoNumbers, styles.infoNumbersSevenOut]} allowFontScaling={false}>7</Text>
+                <Text style={styles.infoSubtext} allowFontScaling={false}>(With Point)</Text>
               </View>
             </View>
 
@@ -525,12 +549,12 @@ export function CrapsBoardScreen() {
                     </View>
 
                     {/* Player name */}
-                    <Text style={styles.playerName} numberOfLines={1}>
+                    <Text style={styles.playerName} numberOfLines={1} allowFontScaling={false}>
                       {player.name}
                     </Text>
 
                     {/* Player score */}
-                    <Text style={styles.playerScore}>{player.score}</Text>
+                    <Text style={styles.playerScore} allowFontScaling={false}>{player.score}</Text>
                   </View>
                 ))}
               </View>
@@ -540,8 +564,28 @@ export function CrapsBoardScreen() {
                 {/* Winner Message */}
                 {gameState.phase === 'finished' && gameState.winner && (
                   <View style={styles.winnerMessageContainer}>
-                    <Text style={styles.winnerMessage}>
+                    <Text style={styles.winnerMessage} allowFontScaling={false}>
                       🎉 {gameState.winner.name} Wins! 🎉
+                    </Text>
+                  </View>
+                )}
+
+                {/* Turn Indicator (Online Mode Only) */}
+                {isOnlineMode && gameState.phase === 'playing' && (
+                  <View style={styles.turnIndicatorContainer}>
+                    <Text
+                      style={[
+                        styles.turnIndicator,
+                        isMyTurn && !isRolling && styles.turnIndicatorActive
+                      ]}
+                      allowFontScaling={false}
+                    >
+                      {isRolling && !isMyTurn
+                        ? `🎲 ${gameState.players[gameState.currentPlayerIndex].name} is rolling...`
+                        : isMyTurn
+                          ? '🎲 Your Turn'
+                          : `⏳ ${gameState.players[gameState.currentPlayerIndex].name}'s Turn`
+                      }
                     </Text>
                   </View>
                 )}
@@ -566,6 +610,14 @@ export function CrapsBoardScreen() {
                     activeOpacity={0.7}
                   >
                     <MaterialCommunityIcons name="wifi" size={16} color="#000" />
+                    {isConnected && (
+                      <Animated.View
+                        style={[
+                          styles.connectedDot,
+                          { opacity: pulseAnim }
+                        ]}
+                      />
+                    )}
                   </TouchableOpacity>
                 </View>
 
@@ -606,8 +658,6 @@ export function CrapsBoardScreen() {
       <OnlineGameModal
         visible={showOnlineModal}
         onClose={() => setShowOnlineModal(false)}
-        onCreateGame={handleCreateGame}
-        onJoinGame={handleJoinGame}
       />
     </GradientBackground>
   );
@@ -794,14 +844,14 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     color: Colors.textPrimary,
-    fontSize: 9,
+    fontSize: Typography.sm, // Increased from 9 to 14
     fontWeight: Typography.extrabold,
-    marginBottom: 1,
+    marginBottom: 2,
     letterSpacing: 0.5,
   },
   infoNumbers: {
     color: Colors.textPrimary,
-    fontSize: Typography.xs,
+    fontSize: Typography.base, // Increased from xs (12) to base (16)
     fontWeight: Typography.bold,
   },
   infoSubtext: {
@@ -899,6 +949,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     letterSpacing: 1,
   },
+  turnIndicatorContainer: {
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+    borderRadius: BorderRadius.md,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    marginBottom: Spacing.sm,
+  },
+  turnIndicator: {
+    color: Colors.textPrimary,
+    fontSize: Typography.base,
+    fontWeight: Typography.semibold,
+    textAlign: 'center',
+    opacity: 0.7,
+  },
+  turnIndicatorActive: {
+    color: '#FFD700',
+    opacity: 1,
+    fontWeight: Typography.bold,
+  },
 
   buttonsWrapper: {
     height: 80, // Fixed height to absorb any border/shadow changes
@@ -926,6 +997,17 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 3,
     elevation: 3,
+  },
+  connectedDot: {
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#22c55e', // Green
+    borderWidth: 1,
+    borderColor: '#fff',
   },
   resetIcon: {
     position: 'absolute',

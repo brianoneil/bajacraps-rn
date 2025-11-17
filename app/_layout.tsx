@@ -4,14 +4,16 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { ConnectionProvider } from '@/src/contexts/ConnectionContext';
 import { GameProvider } from '@/src/contexts/GameContext';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <GameProvider>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ConnectionProvider>
+      <GameProvider>
+        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack>
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen
@@ -29,9 +31,24 @@ export default function RootLayout() {
               },
             }}
           />
+          <Stack.Screen
+            name="create-game"
+            options={{
+              presentation: 'modal',
+              headerShown: false,
+            }}
+          />
+          <Stack.Screen
+            name="join-game"
+            options={{
+              presentation: 'modal',
+              headerShown: false,
+            }}
+          />
         </Stack>
         <StatusBar style="light" />
       </ThemeProvider>
-    </GameProvider>
+      </GameProvider>
+    </ConnectionProvider>
   );
 }

@@ -14,12 +14,15 @@ export function CrapsMarker({ isOn, size = 60 }: CrapsMarkerProps) {
       { width: size, height: size, borderRadius: size / 2 },
       isOn ? styles.markerOn : styles.markerOff
     ]}>
-      <Text style={[
-        styles.markerText,
-        { fontSize: size * 0.4 },
-        isOn ? styles.markerTextOn : styles.markerTextOff,
-        !isOn && styles.markerTextOffExtra
-      ]}>
+      <Text
+        style={[
+          styles.markerText,
+          { fontSize: size * 0.4 },
+          isOn ? styles.markerTextOn : styles.markerTextOff,
+          !isOn && styles.markerTextOffExtra
+        ]}
+        allowFontScaling={false}
+      >
         {isOn ? 'ON' : 'OFF'}
       </Text>
     </View>

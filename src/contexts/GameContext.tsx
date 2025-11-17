@@ -18,6 +18,7 @@ import {
     shouldChangeTurn,
     updateScores,
 } from '../utils/gameLogic';
+import { useConnection } from './ConnectionContext';
 
 // Storage keys
 const STORAGE_KEYS = {
@@ -221,6 +222,7 @@ interface GameProviderProps {
 }
 
 export function GameProvider({ children }: GameProviderProps) {
+  const connection = useConnection();
   const [gameSettings, dispatchSettings] = useReducer(settingsReducer, DEFAULT_SETTINGS);
   const [gameState, dispatchGame] = useReducer(
     gameReducer,
@@ -228,15 +230,79 @@ export function GameProvider({ children }: GameProviderProps) {
   );
   const [isRolling, setIsRolling] = React.useState(false);
 
+  // Track if we're in online mode
+  const isOnlineMode = connection.connectionMode !== 'local' && connection.isConnected;
+  const isMyTurn = !isOnlineMode || (
+    (connection.isHost && gameState.currentPlayerIndex === 0) ||
+    (!connection.isHost && gameState.currentPlayerIndex === 1)
+  );
+
   // Load persisted data on mount
   useEffect(() => {
     loadPersistedData();
   }, []);
 
-  // Save data when it changes
+  // Save data when it changes (only in local mode)
   useEffect(() => {
-    savePersistedData();
-  }, [gameSettings, gameState]);
+    if (!isOnlineMode) {
+      savePersistedData();
+    }
+  }, [gameSettings, gameState, isOnlineMode]);
+
+  // Set up online game state sync
+  useEffect(() => {
+    if (!isOnlineMode) return;
+
+    // Update player names when connected
+    if (connection.opponentInfo) {
+      const hostName = connection.isHost ? connection.myPlayerName : connection.opponentInfo.name;
+      const guestName = connection.isHost ? connection.opponentInfo.name : connection.myPlayerName;
+
+      dispatchGame({
+        type: 'UPDATE_PLAYER_NAME',
+        payload: { playerIndex: 0, name: hostName }
+      });
+      dispatchGame({
+        type: 'UPDATE_PLAYER_NAME',
+        payload: { playerIndex: 1, name: guestName }
+      });
+    }
+
+    // Listen for game state updates from opponent
+    console.log('🎧 Setting up game state listener...');
+    connection.onGameStateReceived((update: GameStateUpdate) => {
+      console.log('📥 GameContext received game state update:', update);
+
+      if (update.type === 'rolling_start') {
+        // Opponent started rolling - show rolling animation
+        console.log('🎲 Opponent started rolling...');
+        setIsRolling(true);
+      } else if (update.type === 'roll') {
+        // Opponent rolled - apply their roll to our game state
+        const { roll, result } = update.data;
+        console.log('🎲 Processing opponent roll:', { roll, result });
+
+        const event: GameEvent = {
+          id: `${update.timestamp}-${update.playerId}`,
+          timestamp: update.timestamp,
+          type: 'roll',
+          playerId: update.playerId,
+          data: { roll, result },
+        };
+
+        console.log('📤 Dispatching ROLL_DICE to reducer with opponent data');
+        dispatchGame({ type: 'ROLL_DICE', payload: { roll, result, event } });
+
+        // Stop rolling animation after a brief delay to show the result
+        setTimeout(() => {
+          setIsRolling(false);
+        }, 100);
+      } else if (update.type === 'reset') {
+        console.log('🔄 Processing game reset from opponent');
+        dispatchGame({ type: 'RESET_GAME' });
+      }
+    });
+  }, [isOnlineMode, connection.opponentInfo, connection.isHost]);
 
   const loadPersistedData = async () => {
     try {
@@ -277,11 +343,19 @@ export function GameProvider({ children }: GameProviderProps) {
       establishedNumber: gameState.establishedNumber,
       scores: gameState.players.map(p => ({ name: p.name, score: p.score })),
       lastRoll: gameState.lastRoll,
-      isRolling: isRolling
+      isRolling: isRolling,
+      isOnlineMode: isOnlineMode,
+      isMyTurn: isMyTurn
     });
 
     if (isRolling) {
       console.log('❌ Already rolling, ignoring request');
+      return;
+    }
+
+    // In online mode, only allow rolling if it's your turn
+    if (isOnlineMode && !isMyTurn) {
+      console.log('❌ Not your turn in online mode');
       return;
     }
 
@@ -317,6 +391,22 @@ export function GameProvider({ children }: GameProviderProps) {
     // Start the rolling animation
     console.log('🎬 Starting animation, setting isRolling = true');
     setIsRolling(true);
+
+    // Notify opponent that we're rolling (in online mode)
+    if (isOnlineMode) {
+      console.log('📡 Notifying opponent: rolling started...');
+      try {
+        await connection.sendGameState({
+          type: 'rolling_start',
+          playerId: connection.myPlayerId,
+          playerName: connection.myPlayerName,
+          timestamp: Date.now(),
+          data: {},
+        });
+      } catch (error) {
+        console.error('❌ Error sending rolling_start:', error);
+      }
+    }
 
     // Wait for animation to complete, then update game state
     console.log('⏳ Waiting 1500ms for animation...');
@@ -359,11 +449,43 @@ export function GameProvider({ children }: GameProviderProps) {
     console.log('🛑 Setting isRolling = false');
     setIsRolling(false);
 
+    // Send roll to opponent if in online mode
+    if (isOnlineMode) {
+      console.log('📡 Sending roll to opponent...');
+      try {
+        await connection.sendGameState({
+          type: 'roll',
+          playerId: connection.myPlayerId,
+          playerName: connection.myPlayerName,
+          timestamp: Date.now(),
+          data: { roll, result },
+        });
+        console.log('✅ Roll sent to opponent');
+      } catch (error) {
+        console.error('❌ Error sending roll to opponent:', error);
+      }
+    }
+
     console.log('🎲 === ROLL DICE ACTION END ===\n');
   };
 
-  const resetGame = () => {
+  const resetGame = async () => {
     dispatchGame({ type: 'RESET_GAME' });
+
+    // Send reset to opponent if in online mode
+    if (isOnlineMode) {
+      try {
+        await connection.sendGameState({
+          type: 'reset',
+          playerId: connection.myPlayerId,
+          playerName: connection.myPlayerName,
+          timestamp: Date.now(),
+          data: {},
+        });
+      } catch (error) {
+        console.error('Error sending reset to opponent:', error);
+      }
+    }
   };
 
   const updatePlayerName = (playerIndex: 0 | 1, name: string) => {
@@ -389,6 +511,8 @@ export function GameProvider({ children }: GameProviderProps) {
     updateTargetScore,
     updateSettings,
     isRolling,
+    isOnlineMode,
+    isMyTurn,
   };
 
   return (

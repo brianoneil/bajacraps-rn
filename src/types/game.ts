@@ -65,11 +65,13 @@ export interface GameContextType {
   gameState: GameState;
   gameSettings: GameSettings;
   rollDice: () => Promise<void>;
-  resetGame: () => void;
+  resetGame: () => Promise<void>;
   updatePlayerName: (playerIndex: 0 | 1, name: string) => void;
   updateTargetScore: (score: number) => void;
   updateSettings: (settings: Partial<GameSettings>) => void;
   isRolling: boolean;
+  isOnlineMode: boolean;
+  isMyTurn: boolean;
 }
 
 // Animation types

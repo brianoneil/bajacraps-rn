@@ -1,16 +1,18 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import React, { useEffect } from 'react';
 import {
-  Modal,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  Animated,
-  Dimensions,
-  TouchableWithoutFeedback,
+    Animated,
+    Dimensions,
+    Modal,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    TouchableWithoutFeedback,
+    View,
 } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors, Spacing, Typography } from '../../constants/design';
+import { useConnection } from '../../contexts/ConnectionContext';
 import { Button } from '../ui/Button';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -18,16 +20,22 @@ const SCREEN_HEIGHT = Dimensions.get('window').height;
 interface OnlineGameModalProps {
   visible: boolean;
   onClose: () => void;
-  onCreateGame: () => void;
-  onJoinGame: () => void;
 }
 
 export function OnlineGameModal({
   visible,
   onClose,
-  onCreateGame,
-  onJoinGame,
 }: OnlineGameModalProps) {
+  const router = useRouter();
+  const {
+    setConnectionMode,
+    isConnected,
+    roomCode,
+    myPlayerName,
+    opponentInfo,
+    isHost,
+    disconnect,
+  } = useConnection();
   const slideAnim = React.useRef(new Animated.Value(SCREEN_HEIGHT)).current;
 
   useEffect(() => {
@@ -49,6 +57,23 @@ export function OnlineGameModal({
       }).start();
     }
   }, [visible, slideAnim]);
+
+  const handleCreateGame = () => {
+    setConnectionMode('supabase');
+    onClose();
+    router.push('/create-game');
+  };
+
+  const handleJoinGame = () => {
+    setConnectionMode('supabase');
+    onClose();
+    router.push('/join-game');
+  };
+
+  const handleLeaveGame = async () => {
+    await disconnect();
+    onClose();
+  };
 
   return (
     <Modal
@@ -90,49 +115,115 @@ export function OnlineGameModal({
 
               {/* Content */}
               <View style={styles.content}>
-                <Text style={styles.description}>
-                  Play Baja Craps with a friend online!
-                </Text>
+                {isConnected ? (
+                  // Connected - Show game info
+                  <>
+                    <View style={styles.connectedBadge}>
+                      <View style={styles.connectedDot} />
+                      <Text style={styles.connectedText}>Connected</Text>
+                    </View>
 
-                {/* Create Game Button */}
-                <View style={styles.buttonContainer}>
-                  <Button
-                    title="Create Game"
-                    onPress={onCreateGame}
-                    variant="primary"
-                    size="lg"
-                    icon={
-                      <MaterialCommunityIcons
-                        name="plus-circle"
-                        size={24}
-                        color={Colors.textPrimary}
-                      />
-                    }
-                  />
-                  <Text style={styles.buttonDescription}>
-                    Start a new game and share the room code
-                  </Text>
-                </View>
+                    {/* Room Code */}
+                    <View style={styles.infoSection}>
+                      <Text style={styles.infoLabel}>Room Code</Text>
+                      <Text style={styles.roomCodeText}>{roomCode}</Text>
+                    </View>
 
-                {/* Join Game Button */}
-                <View style={styles.buttonContainer}>
-                  <Button
-                    title="Join Game"
-                    onPress={onJoinGame}
-                    variant="secondary"
-                    size="lg"
-                    icon={
-                      <MaterialCommunityIcons
-                        name="login"
-                        size={24}
-                        color={Colors.textPrimary}
+                    {/* Players */}
+                    <View style={styles.infoSection}>
+                      <Text style={styles.infoLabel}>Players</Text>
+                      <View style={styles.playersList}>
+                        <View style={styles.playerItem}>
+                          <MaterialCommunityIcons
+                            name={isHost ? "crown" : "account"}
+                            size={20}
+                            color={Colors.gold}
+                          />
+                          <Text style={styles.playerName}>{myPlayerName}</Text>
+                          <Text style={styles.playerRole}>{isHost ? 'Host' : 'Guest'}</Text>
+                        </View>
+                        {opponentInfo && (
+                          <View style={styles.playerItem}>
+                            <MaterialCommunityIcons
+                              name={isHost ? "account" : "crown"}
+                              size={20}
+                              color={Colors.gold}
+                            />
+                            <Text style={styles.playerName}>{opponentInfo.name}</Text>
+                            <Text style={styles.playerRole}>{isHost ? 'Guest' : 'Host'}</Text>
+                          </View>
+                        )}
+                      </View>
+                    </View>
+
+                    {/* Leave Game Button */}
+                    <View style={styles.buttonContainer}>
+                      <Button
+                        title="Leave Game"
+                        onPress={handleLeaveGame}
+                        variant="secondary"
+                        size="lg"
+                        icon={
+                          <MaterialCommunityIcons
+                            name="exit-to-app"
+                            size={24}
+                            color={Colors.textPrimary}
+                          />
+                        }
                       />
-                    }
-                  />
-                  <Text style={styles.buttonDescription}>
-                    Enter a room code to join a friend's game
-                  </Text>
-                </View>
+                      <Text style={styles.buttonDescription}>
+                        Disconnect from the current game
+                      </Text>
+                    </View>
+                  </>
+                ) : (
+                  // Not connected - Show create/join options
+                  <>
+                    <Text style={styles.description}>
+                      Play Baja Craps with a friend online!
+                    </Text>
+
+                    {/* Create Game Button */}
+                    <View style={styles.buttonContainer}>
+                      <Button
+                        title="Create Game"
+                        onPress={handleCreateGame}
+                        variant="primary"
+                        size="lg"
+                        icon={
+                          <MaterialCommunityIcons
+                            name="plus-circle"
+                            size={24}
+                            color={Colors.textPrimary}
+                          />
+                        }
+                      />
+                      <Text style={styles.buttonDescription}>
+                        Start a new game and share the room code
+                      </Text>
+                    </View>
+
+                    {/* Join Game Button */}
+                    <View style={styles.buttonContainer}>
+                      <Button
+                        title="Join Game"
+                        onPress={handleJoinGame}
+                        variant="secondary"
+                        size="lg"
+                        icon={
+                          <MaterialCommunityIcons
+                            name="login"
+                            size={24}
+                            color={Colors.textPrimary}
+                          />
+                        }
+                      />
+                      <Text style={styles.buttonDescription}>
+                        Enter a room code to join a friend's game
+                      </Text>
+                    </View>
+                  </>
+                )}
               </View>
             </Animated.View>
           </TouchableWithoutFeedback>
@@ -220,6 +311,77 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.7)',
     fontSize: Typography.sm,
     textAlign: 'center',
+  },
+  connectedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(34, 197, 94, 0.2)',
+    borderWidth: 2,
+    borderColor: '#22c55e',
+    borderRadius: 20,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    alignSelf: 'center',
+    gap: Spacing.sm,
+  },
+  connectedDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#22c55e',
+  },
+  connectedText: {
+    color: '#22c55e',
+    fontSize: Typography.base,
+    fontWeight: Typography.bold,
+  },
+  infoSection: {
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderRadius: 12,
+    padding: Spacing.md,
+    gap: Spacing.sm,
+  },
+  infoLabel: {
+    color: Colors.gold,
+    fontSize: Typography.sm,
+    fontWeight: Typography.bold,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  roomCodeText: {
+    color: Colors.textPrimary,
+    fontSize: Typography['3xl'],
+    fontWeight: Typography.extrabold,
+    fontFamily: Typography.monospace,
+    letterSpacing: 8,
+    textAlign: 'center',
+  },
+  playersList: {
+    gap: Spacing.sm,
+  },
+  playerItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderRadius: 8,
+    padding: Spacing.sm,
+    gap: Spacing.sm,
+  },
+  playerName: {
+    flex: 1,
+    color: Colors.textPrimary,
+    fontSize: Typography.base,
+    fontWeight: Typography.semibold,
+  },
+  playerRole: {
+    color: 'rgba(255, 255, 255, 0.6)',
+    fontSize: Typography.sm,
+    fontStyle: 'italic',
   },
 });
 

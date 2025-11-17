@@ -33,15 +33,15 @@ export function RollHistory({ gameHistory, playerNames }: RollHistoryProps) {
               {/* Dice pair */}
               <View style={styles.diceContainer}>
                 <View style={styles.die}>
-                  <Text style={styles.dieText}>{roll.die1}</Text>
+                  <Text style={styles.dieText} allowFontScaling={false}>{roll.die1}</Text>
                 </View>
                 <View style={styles.die}>
-                  <Text style={styles.dieText}>{roll.die2}</Text>
+                  <Text style={styles.dieText} allowFontScaling={false}>{roll.die2}</Text>
                 </View>
               </View>
-              
+
               {/* Player name */}
-              <Text style={styles.playerName} numberOfLines={1}>
+              <Text style={styles.playerName} numberOfLines={1} allowFontScaling={false}>
                 {playerName}
               </Text>
             </View>
