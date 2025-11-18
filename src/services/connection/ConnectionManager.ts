@@ -136,6 +136,13 @@ export abstract class ConnectionManager {
   }
 
   /**
+   * Update the device name (e.g., when user changes their online name)
+   */
+  updateDeviceName(name: string): void {
+    this.deviceName = name;
+  }
+
+  /**
    * Helper to generate a 6-character room code
    */
   protected generateRoomCode(): string {

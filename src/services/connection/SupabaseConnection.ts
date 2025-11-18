@@ -22,6 +22,7 @@ export class SupabaseConnection extends ConnectionManager {
   private isHost: boolean = false;
   private heartbeatInterval: NodeJS.Timeout | null = null;
   private presenceCheckInterval: NodeJS.Timeout | null = null;
+  private hasNotifiedPlayerJoined: boolean = false;
   
   /**
    * Create a new game room
@@ -34,6 +35,7 @@ export class SupabaseConnection extends ConnectionManager {
       const roomCode = this.generateRoomCode();
 
       console.log('🎮 Creating game with room code:', roomCode);
+      console.log('🏷️  Host name being used:', this.deviceName);
 
       // Create game in database
       const { data: game, error } = await supabase
@@ -141,6 +143,7 @@ export class SupabaseConnection extends ConnectionManager {
       }
       
       // Join the game
+      console.log('🏷️  Guest name being used:', this.deviceName);
       const { error: updateError } = await supabase
         .from('games')
         .update({
@@ -273,6 +276,7 @@ export class SupabaseConnection extends ConnectionManager {
       this.gameId = null;
       this.roomCode = null;
       this.isHost = false;
+      this.hasNotifiedPlayerJoined = false;
       this.status = 'disconnected';
 
       console.log('Disconnected from game');
@@ -341,12 +345,14 @@ export class SupabaseConnection extends ConnectionManager {
           filter: `id=eq.${this.gameId}`,
         },
         (payload) => {
+          console.log('📥 Received game UPDATE event:', payload.new);
           this.handleGameUpdate(payload.new);
         }
       )
       .subscribe((status) => {
         console.log('Subscription status:', status);
         if (status === 'SUBSCRIBED') {
+          console.log('✅ Successfully subscribed to game updates for game:', this.gameId);
           this.status = this.status === 'waiting_for_player' ? 'waiting_for_player' : 'connected';
         }
       });
@@ -400,10 +406,19 @@ export class SupabaseConnection extends ConnectionManager {
    * Handle game table updates (player joined, status changed)
    */
   private handleGameUpdate(record: any): void {
-    // Check if a player joined
-    if (record.guest_id && record.guest_id !== this.deviceId && this.isHost) {
+    console.log('🔄 handleGameUpdate called:', {
+      guest_id: record.guest_id,
+      isHost: this.isHost,
+      hasNotifiedPlayerJoined: this.hasNotifiedPlayerJoined,
+      deviceId: this.deviceId
+    });
+
+    // Check if a player joined (only notify once)
+    if (record.guest_id && record.guest_id !== this.deviceId && this.isHost && !this.hasNotifiedPlayerJoined) {
+      console.log('✅ Player joined! Notifying...');
       this.status = 'connected';
-      
+      this.hasNotifiedPlayerJoined = true;
+
       if (this.playerJoinedCallback) {
         this.playerJoinedCallback({
           id: record.guest_id,
@@ -413,7 +428,7 @@ export class SupabaseConnection extends ConnectionManager {
         });
       }
     }
-    
+
     // Check if game finished
     if (record.status === 'finished' && this.playerLeftCallback) {
       this.playerLeftCallback();

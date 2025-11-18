@@ -59,6 +59,7 @@ export interface GameSettings {
   playerNames: [string, string];
   soundEnabled: boolean;
   hapticEnabled: boolean;
+  onlineName: string;
 }
 
 export interface GameContextType {

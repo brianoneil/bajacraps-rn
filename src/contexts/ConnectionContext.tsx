@@ -8,7 +8,7 @@ import {
   PlayerInfo,
 } from '../services/connection/ConnectionManager';
 import { SupabaseConnection } from '../services/connection/SupabaseConnection';
-import { getDeviceId, getDeviceName } from '../services/deviceService';
+import { getDeviceId } from '../services/deviceService';
 
 interface ConnectionContextType {
   // Connection state
@@ -27,6 +27,7 @@ interface ConnectionContextType {
 
   // Connection methods
   setConnectionMode: (mode: ConnectionMode) => void;
+  setOnlineName: (name: string) => void;
   createGame: () => Promise<string>;
   joinGame: (code: string) => Promise<boolean>;
   disconnect: () => Promise<void>;
@@ -54,16 +55,14 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
   const [isHost, setIsHost] = useState(false);
   const [opponentIsActive, setOpponentIsActive] = useState(false);
   
-  // Initialize device ID and name on mount
+  // Initialize device ID on mount (name will be set by GameContext from settings)
   useEffect(() => {
     const initDevice = async () => {
       const deviceId = await getDeviceId();
-      const deviceName = await getDeviceName();
       setMyPlayerId(deviceId);
-      setMyPlayerName(deviceName);
-      console.log('Device initialized:', { deviceId, deviceName });
+      console.log('Device initialized:', { deviceId });
     };
-    
+
     initDevice();
   }, []);
   
@@ -87,6 +86,7 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
     
     switch (mode) {
       case 'supabase':
+        console.log('🎮 Creating SupabaseConnection with name:', myPlayerName);
         manager = new SupabaseConnection({
           mode: 'supabase',
           deviceId: myPlayerId,
@@ -249,6 +249,19 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
     }
   };
 
+  // Update online name
+  const setOnlineName = (name: string) => {
+    console.log('🏷️  setOnlineName called with:', name);
+    setMyPlayerName(name);
+    // Update the connection manager's name if it exists
+    if (connectionManager) {
+      console.log('🏷️  Updating existing connection manager name to:', name);
+      connectionManager.updateDeviceName(name);
+    } else {
+      console.log('🏷️  No connection manager yet, just updating state');
+    }
+  };
+
   const value: ConnectionContextType = {
     connectionMode,
     connectionStatus,
@@ -261,6 +274,7 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
     opponentInfo,
     isHost,
     setConnectionMode,
+    setOnlineName,
     createGame,
     joinGame,
     disconnect,

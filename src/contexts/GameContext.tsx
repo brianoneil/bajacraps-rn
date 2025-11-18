@@ -33,6 +33,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   playerNames: ['Player 1', 'Player 2'],
   soundEnabled: true,
   hapticEnabled: true,
+  onlineName: 'Player',
 };
 
 // Action types
@@ -229,6 +230,7 @@ export function GameProvider({ children }: GameProviderProps) {
     createInitialGameState(DEFAULT_SETTINGS.playerNames, DEFAULT_SETTINGS.targetScore)
   );
   const [isRolling, setIsRolling] = React.useState(false);
+  const [settingsLoaded, setSettingsLoaded] = React.useState(false);
 
   // Track if we're in online mode
   const isOnlineMode = connection.connectionMode !== 'local' && connection.isConnected;
@@ -239,8 +241,20 @@ export function GameProvider({ children }: GameProviderProps) {
 
   // Load persisted data on mount
   useEffect(() => {
-    loadPersistedData();
+    const loadData = async () => {
+      await loadPersistedData();
+      setSettingsLoaded(true);
+    };
+    loadData();
   }, []);
+
+  // Update connection online name when settings load or change
+  useEffect(() => {
+    if (settingsLoaded) {
+      console.log('🏷️  GameContext: Setting online name from settings:', gameSettings.onlineName);
+      connection.setOnlineName(gameSettings.onlineName);
+    }
+  }, [settingsLoaded, gameSettings.onlineName]);
 
   // Save data when it changes (only in local mode)
   useEffect(() => {
@@ -251,12 +265,53 @@ export function GameProvider({ children }: GameProviderProps) {
 
   // Track if we've already reset for this online session
   const hasResetForOnlineSession = React.useRef(false);
+  const hasSetupListener = React.useRef(false);
 
-  // Set up online game state sync
+  // Set up game state listener once when entering online mode
   useEffect(() => {
     if (!isOnlineMode) {
       hasResetForOnlineSession.current = false;
+      hasSetupListener.current = false;
       return;
+    }
+
+    // Set up listener only once
+    if (!hasSetupListener.current) {
+      console.log('🎧 Setting up game state listener...');
+      hasSetupListener.current = true;
+
+      connection.onGameStateReceived((update: GameStateUpdate) => {
+        console.log('📥 GameContext received game state update:', update);
+
+        if (update.type === 'rolling_start') {
+          // Opponent started rolling - show rolling animation
+          console.log('🎲 Opponent started rolling...');
+          setIsRolling(true);
+        } else if (update.type === 'roll') {
+          // Opponent rolled - apply their roll to our game state
+          const { roll, result } = update.data;
+          console.log('🎲 Processing opponent roll:', { roll, result });
+
+          const event: GameEvent = {
+            id: `${update.timestamp}-${update.playerId}`,
+            timestamp: update.timestamp,
+            type: 'roll',
+            playerId: update.playerId,
+            data: { roll, result },
+          };
+
+          console.log('📤 Dispatching ROLL_DICE to reducer with opponent data');
+          dispatchGame({ type: 'ROLL_DICE', payload: { roll, result, event } });
+
+          // Stop rolling animation after a brief delay to show the result
+          setTimeout(() => {
+            setIsRolling(false);
+          }, 100);
+        } else if (update.type === 'reset') {
+          console.log('🔄 Processing game reset from opponent');
+          dispatchGame({ type: 'RESET_GAME' });
+        }
+      });
     }
 
     // Reset game state when entering online mode (only once per session)
@@ -280,41 +335,6 @@ export function GameProvider({ children }: GameProviderProps) {
         payload: { playerIndex: 1, name: guestName }
       });
     }
-
-    // Listen for game state updates from opponent
-    console.log('🎧 Setting up game state listener...');
-    connection.onGameStateReceived((update: GameStateUpdate) => {
-      console.log('📥 GameContext received game state update:', update);
-
-      if (update.type === 'rolling_start') {
-        // Opponent started rolling - show rolling animation
-        console.log('🎲 Opponent started rolling...');
-        setIsRolling(true);
-      } else if (update.type === 'roll') {
-        // Opponent rolled - apply their roll to our game state
-        const { roll, result } = update.data;
-        console.log('🎲 Processing opponent roll:', { roll, result });
-
-        const event: GameEvent = {
-          id: `${update.timestamp}-${update.playerId}`,
-          timestamp: update.timestamp,
-          type: 'roll',
-          playerId: update.playerId,
-          data: { roll, result },
-        };
-
-        console.log('📤 Dispatching ROLL_DICE to reducer with opponent data');
-        dispatchGame({ type: 'ROLL_DICE', payload: { roll, result, event } });
-
-        // Stop rolling animation after a brief delay to show the result
-        setTimeout(() => {
-          setIsRolling(false);
-        }, 100);
-      } else if (update.type === 'reset') {
-        console.log('🔄 Processing game reset from opponent');
-        dispatchGame({ type: 'RESET_GAME' });
-      }
-    });
   }, [isOnlineMode, connection.opponentInfo, connection.isHost]);
 
   const loadPersistedData = async () => {

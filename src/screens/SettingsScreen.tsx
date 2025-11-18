@@ -32,6 +32,7 @@ export function SettingsScreen() {
     gameSettings.playerNames[0],
     gameSettings.playerNames[1]
   ]);
+  const [tempOnlineName, setTempOnlineName] = React.useState(gameSettings.onlineName);
 
   const handleSaveSettings = () => {
     const newTargetScore = parseInt(tempTargetScore);
@@ -45,9 +46,15 @@ export function SettingsScreen() {
       return;
     }
 
+    if (!tempOnlineName.trim()) {
+      Alert.alert('Invalid Online Name', 'Please enter your online name');
+      return;
+    }
+
     updateTargetScore(newTargetScore);
     updatePlayerName(0, tempPlayerNames[0].trim());
     updatePlayerName(1, tempPlayerNames[1].trim());
+    updateSettings({ onlineName: tempOnlineName.trim() });
 
     Alert.alert('Settings Saved', 'Your settings have been saved successfully!');
   };
@@ -64,12 +71,14 @@ export function SettingsScreen() {
           onPress: () => {
             setTempTargetScore('11');
             setTempPlayerNames(['Player 1', 'Player 2']);
+            setTempOnlineName('Player');
             updateTargetScore(11);
             updatePlayerName(0, 'Player 1');
             updatePlayerName(1, 'Player 2');
             updateSettings({
               soundEnabled: true,
               hapticEnabled: true,
+              onlineName: 'Player',
             });
           },
         },
@@ -99,10 +108,27 @@ export function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
 
+        {/* Online Name */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Online Name</Text>
+
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Your Name (for online games)</Text>
+            <TextInput
+              style={styles.textInput}
+              value={tempOnlineName}
+              onChangeText={setTempOnlineName}
+              placeholder="Enter your online name"
+              placeholderTextColor={Colors.textMuted}
+              maxLength={20}
+            />
+          </View>
+        </View>
+
         {/* Player Names */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Player Names</Text>
-          
+          <Text style={styles.sectionTitle}>Local Player Names</Text>
+
           <View style={styles.inputContainer}>
             <Text style={styles.inputLabel}>Player 1</Text>
             <TextInput
