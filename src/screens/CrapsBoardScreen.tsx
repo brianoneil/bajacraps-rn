@@ -32,7 +32,7 @@ const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export function CrapsBoardScreen() {
   const { gameState, rollDice, resetGame, isRolling, isOnlineMode, isMyTurn } = useGame();
-  const { isConnected } = useConnection();
+  const { isConnected, opponentIsActive } = useConnection();
   const router = useRouter();
   const [boxLayouts, setBoxLayouts] = React.useState<{ [key: number]: { x: number; y: number; width: number; height: number } }>({});
   const [infoBoxLayouts, setInfoBoxLayouts] = React.useState<{ win?: any; crapOut?: any; sevenOut?: any }>({});
@@ -739,7 +739,7 @@ export function CrapsBoardScreen() {
                     activeOpacity={0.7}
                   >
                     <MaterialCommunityIcons name="wifi" size={16} color="#000" />
-                    {isConnected && (
+                    {isConnected && opponentIsActive && (
                       <Animated.View
                         style={[
                           styles.connectedDot,
@@ -1151,8 +1151,8 @@ const styles = StyleSheet.create({
   },
   connectedDot: {
     position: 'absolute',
-    top: 2,
-    right: 2,
+    top: 4,
+    right: 8,
     width: 8,
     height: 8,
     borderRadius: 4,

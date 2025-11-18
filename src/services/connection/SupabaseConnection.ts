@@ -493,9 +493,20 @@ export class SupabaseConnection extends ConnectionManager {
         const timeSinceLastSeen = now - lastSeenTime;
 
         // If opponent hasn't been seen in 60 seconds, they might be disconnected
-        if (timeSinceLastSeen > 60000) {
+        const isActive = timeSinceLastSeen <= 60000;
+
+        if (!isActive) {
           console.warn('⚠️ Opponent may be disconnected (last seen:', timeSinceLastSeen / 1000, 'seconds ago)');
-          // Could trigger a callback here if needed
+        }
+
+        // Notify callback of presence status
+        if (this.opponentPresenceCallback) {
+          this.opponentPresenceCallback(isActive);
+        }
+      } else {
+        // No heartbeat yet, opponent might not have joined
+        if (this.opponentPresenceCallback) {
+          this.opponentPresenceCallback(false);
         }
       }
     } catch (error) {

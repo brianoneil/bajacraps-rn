@@ -17,25 +17,27 @@ interface ConnectionContextType {
   isConnected: boolean;
   roomCode: string | null;
   gameInfo: GameInfo | null;
-  
+  opponentIsActive: boolean; // True if opponent's heartbeat is recent
+
   // Player info
   myPlayerId: string;
   myPlayerName: string;
   opponentInfo: PlayerInfo | null;
   isHost: boolean;
-  
+
   // Connection methods
   setConnectionMode: (mode: ConnectionMode) => void;
   createGame: () => Promise<string>;
   joinGame: (code: string) => Promise<boolean>;
   disconnect: () => Promise<void>;
   sendGameState: (update: GameStateUpdate) => Promise<void>;
-  
+
   // Callbacks
   onGameStateReceived: (callback: (update: GameStateUpdate) => void) => void;
   onPlayerJoined: (callback: (player: PlayerInfo) => void) => void;
   onPlayerLeft: (callback: () => void) => void;
   onConnectionError: (callback: (error: Error) => void) => void;
+  onOpponentPresenceChanged: (callback: (isActive: boolean) => void) => void;
 }
 
 const ConnectionContext = createContext<ConnectionContextType | null>(null);
@@ -50,6 +52,7 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
   const [myPlayerName, setMyPlayerName] = useState<string>('');
   const [opponentInfo, setOpponentInfo] = useState<PlayerInfo | null>(null);
   const [isHost, setIsHost] = useState(false);
+  const [opponentIsActive, setOpponentIsActive] = useState(false);
   
   // Initialize device ID and name on mount
   useEffect(() => {
@@ -106,19 +109,26 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
         console.log('Player joined:', player);
         setOpponentInfo(player);
         setConnectionStatus('connected');
+        setOpponentIsActive(true); // Assume active when they first join
       });
-      
+
       manager.onPlayerLeft(() => {
         console.log('Player left');
         setOpponentInfo(null);
         setConnectionStatus('disconnected');
+        setOpponentIsActive(false);
       });
-      
+
       manager.onConnectionError((error) => {
         console.error('Connection error:', error);
         setConnectionStatus('error');
       });
-      
+
+      manager.onOpponentPresenceChanged((isActive) => {
+        console.log('Opponent presence changed:', isActive);
+        setOpponentIsActive(isActive);
+      });
+
       setConnectionManager(manager);
     }
   };
@@ -232,13 +242,20 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
       connectionManager.onConnectionError(callback);
     }
   };
-  
+
+  const onOpponentPresenceChanged = (callback: (isActive: boolean) => void) => {
+    if (connectionManager) {
+      connectionManager.onOpponentPresenceChanged(callback);
+    }
+  };
+
   const value: ConnectionContextType = {
     connectionMode,
     connectionStatus,
     isConnected: connectionStatus === 'connected',
     roomCode,
     gameInfo,
+    opponentIsActive,
     myPlayerId,
     myPlayerName,
     opponentInfo,
@@ -252,6 +269,7 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
     onPlayerJoined,
     onPlayerLeft,
     onConnectionError,
+    onOpponentPresenceChanged,
   };
   
   return (

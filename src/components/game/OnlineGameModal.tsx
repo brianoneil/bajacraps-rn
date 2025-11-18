@@ -35,6 +35,7 @@ export function OnlineGameModal({
     opponentInfo,
     isHost,
     disconnect,
+    opponentIsActive,
   } = useConnection();
   const slideAnim = React.useRef(new Animated.Value(SCREEN_HEIGHT)).current;
 
@@ -151,6 +152,10 @@ export function OnlineGameModal({
                             />
                             <Text style={styles.playerName}>{opponentInfo.name}</Text>
                             <Text style={styles.playerRole}>{isHost ? 'Guest' : 'Host'}</Text>
+                            <View style={[
+                              styles.presenceDot,
+                              { backgroundColor: opponentIsActive ? '#22c55e' : '#ef4444' }
+                            ]} />
                           </View>
                         )}
                       </View>
@@ -382,6 +387,12 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.6)',
     fontSize: Typography.sm,
     fontStyle: 'italic',
+  },
+  presenceDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginLeft: Spacing.xs,
   },
 });
 

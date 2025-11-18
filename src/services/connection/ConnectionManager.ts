@@ -68,6 +68,7 @@ export abstract class ConnectionManager {
   protected playerJoinedCallback?: (player: PlayerInfo) => void;
   protected playerLeftCallback?: () => void;
   protected errorCallback?: (error: Error) => void;
+  protected opponentPresenceCallback?: (isActive: boolean) => void;
   
   constructor(config: ConnectionConfig) {
     this.deviceId = config.deviceId;
@@ -126,7 +127,14 @@ export abstract class ConnectionManager {
   onConnectionError(callback: (error: Error) => void): void {
     this.errorCallback = callback;
   }
-  
+
+  /**
+   * Register callback for opponent presence changes
+   */
+  onOpponentPresenceChanged(callback: (isActive: boolean) => void): void {
+    this.opponentPresenceCallback = callback;
+  }
+
   /**
    * Helper to generate a 6-character room code
    */
