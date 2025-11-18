@@ -253,6 +253,10 @@ export function GameProvider({ children }: GameProviderProps) {
   useEffect(() => {
     if (!isOnlineMode) return;
 
+    // Reset game state when entering online mode
+    console.log('🔄 Resetting game state for online mode');
+    dispatchGame({ type: 'RESET_GAME' });
+
     // Update player names when connected
     if (connection.opponentInfo) {
       const hostName = connection.isHost ? connection.myPlayerName : connection.opponentInfo.name;
