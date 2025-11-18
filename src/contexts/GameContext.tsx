@@ -249,13 +249,22 @@ export function GameProvider({ children }: GameProviderProps) {
     }
   }, [gameSettings, gameState, isOnlineMode]);
 
+  // Track if we've already reset for this online session
+  const hasResetForOnlineSession = React.useRef(false);
+
   // Set up online game state sync
   useEffect(() => {
-    if (!isOnlineMode) return;
+    if (!isOnlineMode) {
+      hasResetForOnlineSession.current = false;
+      return;
+    }
 
-    // Reset game state when entering online mode
-    console.log('🔄 Resetting game state for online mode');
-    dispatchGame({ type: 'RESET_GAME' });
+    // Reset game state when entering online mode (only once per session)
+    if (!hasResetForOnlineSession.current) {
+      console.log('🔄 Resetting game state for online mode');
+      dispatchGame({ type: 'RESET_GAME' });
+      hasResetForOnlineSession.current = true;
+    }
 
     // Update player names when connected
     if (connection.opponentInfo) {

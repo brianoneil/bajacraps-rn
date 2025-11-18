@@ -700,20 +700,22 @@ export function CrapsBoardScreen() {
                 )}
 
                 {/* Turn Indicator (Online Mode Only) */}
-                {isOnlineMode && gameState.phase === 'playing' && (
+                {isOnlineMode && (
                   <View style={styles.turnIndicatorContainer}>
                     <Text
                       style={[
                         styles.turnIndicator,
-                        isMyTurn && !isRolling && styles.turnIndicatorActive
+                        isMyTurn && !isRolling && gameState.phase === 'playing' && styles.turnIndicatorActive
                       ]}
                       allowFontScaling={false}
                     >
-                      {isRolling && !isMyTurn
-                        ? `🎲 ${gameState.players[gameState.currentPlayerIndex].name} is rolling...`
-                        : isMyTurn
-                          ? '🎲 Your Turn'
-                          : `⏳ ${gameState.players[gameState.currentPlayerIndex].name}'s Turn`
+                      {gameState.phase === 'setup'
+                        ? '⏳ Waiting to start...'
+                        : isRolling && !isMyTurn
+                          ? `🎲 ${gameState.players[gameState.currentPlayerIndex].name} is rolling...`
+                          : isMyTurn
+                            ? '🎲 Your Turn'
+                            : `⏳ ${gameState.players[gameState.currentPlayerIndex].name}'s Turn`
                       }
                     </Text>
                   </View>
@@ -770,6 +772,7 @@ export function CrapsBoardScreen() {
           <RollHistory
             gameHistory={gameState.gameHistory}
             playerNames={[gameState.players[0].name, gameState.players[1].name]}
+            playerIds={[gameState.players[0].id, gameState.players[1].id]}
           />
 
           {/* Settings Icon */}

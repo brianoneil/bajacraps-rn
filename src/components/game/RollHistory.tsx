@@ -6,9 +6,10 @@ import { GameEvent } from '../../types/game';
 interface RollHistoryProps {
   gameHistory: GameEvent[];
   playerNames: [string, string];
+  playerIds: [string, string];
 }
 
-export function RollHistory({ gameHistory, playerNames }: RollHistoryProps) {
+export function RollHistory({ gameHistory, playerNames, playerIds }: RollHistoryProps) {
   // Filter to only roll events and reverse to show most recent first (on the left)
   const rollEvents = gameHistory
     .filter(event => event.type === 'roll' && event.data.roll)
@@ -25,8 +26,8 @@ export function RollHistory({ gameHistory, playerNames }: RollHistoryProps) {
           const roll = event.data.roll;
           if (!roll) return null;
 
-          // Determine player name
-          const playerName = event.playerId === 'player1' ? playerNames[0] : playerNames[1];
+          // Determine player name by matching playerId
+          const playerName = event.playerId === playerIds[0] ? playerNames[0] : playerNames[1];
 
           return (
             <View key={event.id} style={styles.rollItem}>
