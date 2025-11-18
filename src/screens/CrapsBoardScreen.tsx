@@ -412,7 +412,18 @@ export function CrapsBoardScreen() {
                   onLayout={(event) => handleBoxLayout(number, event)}
                 >
                   <View style={styles.pointBox}>
-                    <Text style={styles.pointNumber} allowFontScaling={false}>{number}</Text>
+                    {number === 6 || number === 9 ? (
+                      <View style={styles.skewedTextContainer}>
+                        <Text
+                          style={styles.pointNumberSkewed}
+                          allowFontScaling={false}
+                        >
+                          {number === 6 ? 'SIX' : 'NINE'}
+                        </Text>
+                      </View>
+                    ) : (
+                      <Text style={styles.pointNumber} allowFontScaling={false}>{number}</Text>
+                    )}
                   </View>
                 </View>
               ))}
@@ -758,6 +769,16 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontSize: Typography['3xl'],
     fontWeight: Typography.extrabold,
+  },
+  skewedTextContainer: {
+    transform: [{ rotate: '-15deg' }],
+  },
+  pointNumberSkewed: {
+    color: Colors.textPrimary,
+    fontSize: Typography.base,
+    fontWeight: Typography.extrabold,
+    letterSpacing: 0.5,
+    fontStyle: 'italic',
   },
   otherNumbersRow: {
     flexDirection: 'row',
