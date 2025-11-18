@@ -723,13 +723,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: Colors.textPrimary,
-    fontSize: Typography.xl,
+    fontSize: Typography['3xl'],
     fontWeight: Typography.extrabold,
-    letterSpacing: 1.5,
+    letterSpacing: 3,
     textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    textTransform: 'uppercase',
+    fontStyle: 'italic',
   },
   table: {
     flex: 1,
