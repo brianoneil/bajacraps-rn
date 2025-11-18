@@ -15,11 +15,13 @@ import {
 export class SupabaseConnection extends ConnectionManager {
   mode: ConnectionMode = 'supabase';
   status: ConnectionStatus = 'disconnected';
-  
+
   private gameId: string | null = null;
   private roomCode: string | null = null;
   private channel: RealtimeChannel | null = null;
   private isHost: boolean = false;
+  private heartbeatInterval: NodeJS.Timeout | null = null;
+  private presenceCheckInterval: NodeJS.Timeout | null = null;
   
   /**
    * Create a new game room
@@ -69,7 +71,10 @@ export class SupabaseConnection extends ConnectionManager {
       
       // Subscribe to game updates
       await this.subscribeToGame();
-      
+
+      // Start heartbeat
+      this.startHeartbeat();
+
       console.log('Game created with code:', roomCode);
       return roomCode;
     } catch (error) {
@@ -158,7 +163,10 @@ export class SupabaseConnection extends ConnectionManager {
       
       // Subscribe to game updates
       await this.subscribeToGame();
-      
+
+      // Start heartbeat
+      this.startHeartbeat();
+
       // Notify host that player joined
       await this.sendGameState({
         type: 'player_joined',
@@ -170,7 +178,7 @@ export class SupabaseConnection extends ConnectionManager {
           guestName: this.deviceName,
         },
       });
-      
+
       console.log('Joined game:', upperCode);
       return true;
     } catch (error) {
@@ -245,12 +253,15 @@ export class SupabaseConnection extends ConnectionManager {
    */
   async disconnect(): Promise<void> {
     try {
+      // Stop heartbeat
+      this.stopHeartbeat();
+
       // Unsubscribe from realtime updates
       if (this.channel) {
         await supabase.removeChannel(this.channel);
         this.channel = null;
       }
-      
+
       // Update game status if we're leaving
       if (this.gameId) {
         await supabase
@@ -258,12 +269,12 @@ export class SupabaseConnection extends ConnectionManager {
           .update({ status: 'finished' })
           .eq('id', this.gameId);
       }
-      
+
       this.gameId = null;
       this.roomCode = null;
       this.isHost = false;
       this.status = 'disconnected';
-      
+
       console.log('Disconnected from game');
     } catch (error) {
       console.error('Error disconnecting:', error);
@@ -406,6 +417,89 @@ export class SupabaseConnection extends ConnectionManager {
     // Check if game finished
     if (record.status === 'finished' && this.playerLeftCallback) {
       this.playerLeftCallback();
+    }
+  }
+
+  /**
+   * Start sending heartbeat to show we're still connected
+   */
+  private startHeartbeat(): void {
+    // Send heartbeat every 15 seconds
+    this.heartbeatInterval = setInterval(() => {
+      this.sendHeartbeat();
+    }, 15000);
+
+    // Send initial heartbeat immediately
+    this.sendHeartbeat();
+
+    // Check opponent's presence every 30 seconds
+    this.presenceCheckInterval = setInterval(() => {
+      this.checkOpponentPresence();
+    }, 30000);
+  }
+
+  /**
+   * Stop heartbeat
+   */
+  private stopHeartbeat(): void {
+    if (this.heartbeatInterval) {
+      clearInterval(this.heartbeatInterval);
+      this.heartbeatInterval = null;
+    }
+    if (this.presenceCheckInterval) {
+      clearInterval(this.presenceCheckInterval);
+      this.presenceCheckInterval = null;
+    }
+  }
+
+  /**
+   * Send heartbeat to update last_seen timestamp
+   */
+  private async sendHeartbeat(): Promise<void> {
+    if (!this.gameId) return;
+
+    try {
+      const field = this.isHost ? 'host_last_seen' : 'guest_last_seen';
+      await supabase
+        .from('games')
+        .update({ [field]: new Date().toISOString() })
+        .eq('id', this.gameId);
+    } catch (error) {
+      console.error('Error sending heartbeat:', error);
+    }
+  }
+
+  /**
+   * Check if opponent is still present
+   */
+  private async checkOpponentPresence(): Promise<void> {
+    if (!this.gameId) return;
+
+    try {
+      const { data: game, error } = await supabase
+        .from('games')
+        .select('host_last_seen, guest_last_seen')
+        .eq('id', this.gameId)
+        .single();
+
+      if (error || !game) return;
+
+      const opponentField = this.isHost ? 'guest_last_seen' : 'host_last_seen';
+      const opponentLastSeen = game[opponentField];
+
+      if (opponentLastSeen) {
+        const lastSeenTime = new Date(opponentLastSeen).getTime();
+        const now = Date.now();
+        const timeSinceLastSeen = now - lastSeenTime;
+
+        // If opponent hasn't been seen in 60 seconds, they might be disconnected
+        if (timeSinceLastSeen > 60000) {
+          console.warn('⚠️ Opponent may be disconnected (last seen:', timeSinceLastSeen / 1000, 'seconds ago)');
+          // Could trigger a callback here if needed
+        }
+      }
+    } catch (error) {
+      console.error('Error checking opponent presence:', error);
     }
   }
 }

@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS games (
   guest_id TEXT,
   guest_name TEXT,
   status TEXT NOT NULL DEFAULT 'waiting', -- waiting, active, finished
+  host_last_seen TIMESTAMP WITH TIME ZONE,
+  guest_last_seen TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   expires_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() + INTERVAL '24 hours'

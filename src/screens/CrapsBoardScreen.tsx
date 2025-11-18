@@ -305,16 +305,9 @@ export function CrapsBoardScreen() {
     ];
     const prevScores = prevScoresRef.current;
 
-    console.log('🎯 Score change check:', {
-      currentScores,
-      prevScores,
-      isRolling,
-    });
-
     // Check player 0
     if (currentScores[0] !== prevScores[0]) {
       const change = currentScores[0] - prevScores[0];
-      console.log('✨ Player 0 score changed:', { from: prevScores[0], to: currentScores[0], change });
       setScoreChanges(prev => ({ ...prev, player0: change }));
 
       // Animate
@@ -339,7 +332,6 @@ export function CrapsBoardScreen() {
     // Check player 1
     if (currentScores[1] !== prevScores[1]) {
       const change = currentScores[1] - prevScores[1];
-      console.log('✨ Player 1 score changed:', { from: prevScores[1], to: currentScores[1], change });
       setScoreChanges(prev => ({ ...prev, player1: change }));
 
       // Animate
