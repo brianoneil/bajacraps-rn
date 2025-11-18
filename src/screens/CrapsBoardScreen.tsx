@@ -217,6 +217,16 @@ export function CrapsBoardScreen() {
     if (!isRolling && gameState.lastRoll && displayedDiceValues) {
       const total = displayedDiceValues.die1 + displayedDiceValues.die2;
 
+      // Don't show last roll marker for crap outs since we already show the highlight marker
+      if (gameState.lastRollResult === 'crap_out') {
+        Animated.timing(lastRollOpacity, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }).start();
+        return;
+      }
+
       // Check if this total has a box (all numbers 2-12)
       if (boxLayouts[total]) {
         const layout = boxLayouts[total];
@@ -269,7 +279,7 @@ export function CrapsBoardScreen() {
         }).start();
       }
     }
-  }, [isRolling, gameState.lastRoll, displayedDiceValues, boxLayouts, pointNumbersRowOffset, otherNumbersRowOffset]);
+  }, [isRolling, gameState.lastRoll, displayedDiceValues, boxLayouts, pointNumbersRowOffset, otherNumbersRowOffset, gameState.lastRollResult]);
 
   const handleBoxLayout = React.useCallback((number: number, event: any) => {
     const { x, y, width, height } = event.nativeEvent.layout;
