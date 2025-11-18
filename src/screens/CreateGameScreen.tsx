@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
@@ -22,6 +22,7 @@ export function CreateGameScreen() {
   const { createGame, roomCode, connectionStatus, opponentInfo, disconnect } = useConnection();
   const [isCreating, setIsCreating] = useState(false);
   const [copied, setCopied] = useState(false);
+  const hasNavigated = useRef(false);
 
   useEffect(() => {
     // Create game when screen loads
@@ -48,9 +49,10 @@ export function CreateGameScreen() {
     };
   }, []);
 
-  // Navigate to game when opponent joins
+  // Navigate to game when opponent joins (only once)
   useEffect(() => {
-    if (opponentInfo && connectionStatus === 'connected') {
+    if (opponentInfo && connectionStatus === 'connected' && !hasNavigated.current) {
+      hasNavigated.current = true;
       // Give a moment to show the "Player joined" message
       setTimeout(() => {
         router.replace('/');
