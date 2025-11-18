@@ -59,9 +59,25 @@ export function CrapsBoardScreen() {
   const lastRollPosition = React.useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const lastRollOpacity = React.useRef(new Animated.Value(0)).current;
 
+  // Score change animations for each player
+  const [scoreChanges, setScoreChanges] = React.useState<{ player0: number | null; player1: number | null }>({
+    player0: null,
+    player1: null,
+  });
+  const scoreChangeOpacity0 = React.useRef(new Animated.Value(0)).current;
+  const scoreChangeScale0 = React.useRef(new Animated.Value(1)).current;
+  const scoreChangeOpacity1 = React.useRef(new Animated.Value(0)).current;
+  const scoreChangeScale1 = React.useRef(new Animated.Value(1)).current;
+
   const pointNumbers = [4, 5, 6, 8, 9, 10];
   const otherNumbers = [2, 3, 11, 12];
   const establishedNumber = gameState.establishedNumber;
+
+  // Track previous scores to detect changes
+  const prevScoresRef = React.useRef<[number, number]>([
+    gameState.players[0].score,
+    gameState.players[1].score,
+  ]);
 
   // Handle dice values callback - memoized to prevent infinite loop
   const handleDiceValuesSet = React.useCallback((values: {die1: number, die2: number}) => {
@@ -280,6 +296,74 @@ export function CrapsBoardScreen() {
       }
     }
   }, [isRolling, gameState.lastRoll, displayedDiceValues, boxLayouts, pointNumbersRowOffset, otherNumbersRowOffset, gameState.lastRollResult]);
+
+  // Detect score changes and trigger animations
+  React.useEffect(() => {
+    const currentScores: [number, number] = [
+      gameState.players[0].score,
+      gameState.players[1].score,
+    ];
+    const prevScores = prevScoresRef.current;
+
+    console.log('🎯 Score change check:', {
+      currentScores,
+      prevScores,
+      isRolling,
+    });
+
+    // Check player 0
+    if (currentScores[0] !== prevScores[0]) {
+      const change = currentScores[0] - prevScores[0];
+      console.log('✨ Player 0 score changed:', { from: prevScores[0], to: currentScores[0], change });
+      setScoreChanges(prev => ({ ...prev, player0: change }));
+
+      // Animate
+      scoreChangeOpacity0.setValue(1);
+      scoreChangeScale0.setValue(1);
+      Animated.parallel([
+        Animated.timing(scoreChangeOpacity0, {
+          toValue: 0,
+          duration: 1500,
+          useNativeDriver: true,
+        }),
+        Animated.timing(scoreChangeScale0, {
+          toValue: 2,
+          duration: 1500,
+          useNativeDriver: true,
+        }),
+      ]).start(() => {
+        setScoreChanges(prev => ({ ...prev, player0: null }));
+      });
+    }
+
+    // Check player 1
+    if (currentScores[1] !== prevScores[1]) {
+      const change = currentScores[1] - prevScores[1];
+      console.log('✨ Player 1 score changed:', { from: prevScores[1], to: currentScores[1], change });
+      setScoreChanges(prev => ({ ...prev, player1: change }));
+
+      // Animate
+      scoreChangeOpacity1.setValue(1);
+      scoreChangeScale1.setValue(1);
+      Animated.parallel([
+        Animated.timing(scoreChangeOpacity1, {
+          toValue: 0,
+          duration: 1500,
+          useNativeDriver: true,
+        }),
+        Animated.timing(scoreChangeScale1, {
+          toValue: 2,
+          duration: 1500,
+          useNativeDriver: true,
+        }),
+      ]).start(() => {
+        setScoreChanges(prev => ({ ...prev, player1: null }));
+      });
+    }
+
+    // Update ref
+    prevScoresRef.current = currentScores;
+  }, [gameState.players, scoreChangeOpacity0, scoreChangeScale0, scoreChangeOpacity1, scoreChangeScale1]);
 
   const handleBoxLayout = React.useCallback((number: number, event: any) => {
     const { x, y, width, height } = event.nativeEvent.layout;
@@ -574,8 +658,40 @@ export function CrapsBoardScreen() {
                       {player.name}
                     </Text>
 
-                    {/* Player score */}
-                    <Text style={styles.playerScore} allowFontScaling={false}>{player.score}</Text>
+                    {/* Player score with animated change indicator */}
+                    <View style={styles.scoreContainer}>
+                      <Text style={styles.playerScore} allowFontScaling={false}>{player.score}</Text>
+
+                      {/* Animated score change indicator */}
+                      {index === 0 && scoreChanges.player0 !== null && (
+                        <Animated.Text
+                          style={[
+                            styles.scoreChange,
+                            {
+                              opacity: scoreChangeOpacity0,
+                              transform: [{ scale: scoreChangeScale0 }],
+                            },
+                          ]}
+                          allowFontScaling={false}
+                        >
+                          {scoreChanges.player0 > 0 ? '+1' : '-1'}
+                        </Animated.Text>
+                      )}
+                      {index === 1 && scoreChanges.player1 !== null && (
+                        <Animated.Text
+                          style={[
+                            styles.scoreChange,
+                            {
+                              opacity: scoreChangeOpacity1,
+                              transform: [{ scale: scoreChangeScale1 }],
+                            },
+                          ]}
+                          allowFontScaling={false}
+                        >
+                          {scoreChanges.player1 > 0 ? '+1' : '-1'}
+                        </Animated.Text>
+                      )}
+                    </View>
                   </View>
                 ))}
               </View>
@@ -953,12 +1069,25 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     textAlign: 'center',
   },
+  scoreContainer: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   playerScore: {
     color: Colors.textPrimary,
     fontSize: Typography['3xl'],
     fontWeight: Typography.extrabold,
     textAlign: 'center',
     letterSpacing: 1,
+  },
+  scoreChange: {
+    position: 'absolute',
+    color: Colors.textPrimary,
+    fontSize: Typography.lg,
+    fontWeight: Typography.extrabold,
+    right: -40,
+    top: 0,
   },
   controlsContainer: {
     gap: Spacing.sm,
