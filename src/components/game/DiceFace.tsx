@@ -14,7 +14,7 @@ export function DiceFace({ value, size = 'lg' }: DiceFaceProps) {
   const dotSpacing = diceSize * 0.25;
 
   const renderDots = () => {
-    const dots = [];
+    const dots: React.ReactElement[] = [];
     const positions = getDotPositions(value, diceSize, dotSize, dotSpacing);
     
     positions.forEach((position, index) => (

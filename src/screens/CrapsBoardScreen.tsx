@@ -72,6 +72,11 @@ export function CrapsBoardScreen() {
   const scoreChangeOpacity1 = React.useRef(new Animated.Value(0)).current;
   const scoreChangeScale1 = React.useRef(new Animated.Value(1)).current;
 
+  const pointNumbers = [4, 5, 6, 8, 9, 10];
+  const otherNumbers = [2, 3, 11, 12];
+  const establishedNumber = gameState.establishedNumber;
+  const isFinished = gameState.phase === 'finished';
+
   // Spring entrance for winner banner
   React.useEffect(() => {
     if (isFinished && gameState.winner) {
@@ -84,10 +89,6 @@ export function CrapsBoardScreen() {
       }).start();
     }
   }, [isFinished, gameState.winner, winnerAnim]);
-
-  const pointNumbers = [4, 5, 6, 8, 9, 10];
-  const otherNumbers = [2, 3, 11, 12];
-  const establishedNumber = gameState.establishedNumber;
 
   // Track previous scores to detect changes
   const prevScoresRef = React.useRef<[number, number]>([
@@ -446,7 +447,6 @@ export function CrapsBoardScreen() {
     return 'Roll';
   };
 
-  const isFinished = gameState.phase === 'finished';
   const canRoll = (gameState.phase === 'playing' || gameState.phase === 'setup') &&
                   (!isOnlineMode || isMyTurn);
 

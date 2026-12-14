@@ -82,7 +82,9 @@ export function GameControls() {
                       shouldShowMessage: shouldShowMessage
                     });
 
-                    return shouldShowMessage ? formatRollResult(gameState.lastRollResult) : ' ';
+                    return shouldShowMessage && gameState.lastRollResult
+                      ? formatRollResult(gameState.lastRollResult)
+                      : ' ';
                   })()}
                 </Text>
               </GlassCard>

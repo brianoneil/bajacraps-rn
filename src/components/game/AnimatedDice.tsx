@@ -34,7 +34,7 @@ export function AnimatedDice({
     die2: 1,
   });
 
-  const animationIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const animationIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     console.log('🎲 AnimatedDice useEffect triggered:', {

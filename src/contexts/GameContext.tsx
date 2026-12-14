@@ -141,7 +141,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         lastRoll: roll,
         lastRollResult: result,
         winner,
-        phase: winner ? 'finished' : 'playing',
+        phase: winner ? ('finished' as const) : ('playing' as const),
         gameHistory: [...state.gameHistory, event],
       };
 

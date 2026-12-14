@@ -47,7 +47,6 @@ export default function RootLayout() {
               headerTitleStyle: {
                 fontFamily: 'Oswald_700Bold',
                 fontSize: 18,
-                letterSpacing: 2,
               },
             }}
           />
