@@ -6,17 +6,17 @@ interface GlassCardProps {
   children: React.ReactNode;
   style?: ViewStyle;
   glow?: boolean;
-  glowColor?: 'blue' | 'gold' | 'pink';
+  glowColor?: 'gold' | 'warm' | 'blue' | 'pink';
 }
 
-export function GlassCard({ 
-  children, 
-  style, 
-  glow = false, 
-  glowColor = 'blue' 
+export function GlassCard({
+  children,
+  style,
+  glow = false,
+  glowColor = 'gold',
 }: GlassCardProps) {
   const glowStyle = glow ? getGlowStyle(glowColor) : {};
-  
+
   return (
     <View style={[styles.container, glowStyle, style]}>
       {children}
@@ -24,25 +24,23 @@ export function GlassCard({
   );
 }
 
-function getGlowStyle(color: 'blue' | 'gold' | 'pink') {
+function getGlowStyle(color: 'gold' | 'warm' | 'blue' | 'pink') {
   switch (color) {
     case 'gold':
       return Shadows.glowGold;
-    case 'pink':
-      return Shadows.glowPink;
+    case 'warm':
+      return Shadows.glowWarm;
     default:
-      return Shadows.glow;
+      return Shadows.glowGold;
   }
 }
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surfaceGlass,
-    borderRadius: BorderRadius.xl,
-    borderWidth: 1,
+    backgroundColor: Colors.primary,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 2,
     borderColor: Colors.glassBorder,
-    ...Shadows.glass,
-    backdropFilter: 'blur(10px)',
   },
 });
 

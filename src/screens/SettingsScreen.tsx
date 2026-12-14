@@ -56,13 +56,13 @@ export function SettingsScreen() {
     updatePlayerName(1, tempPlayerNames[1].trim());
     updateSettings({ onlineName: tempOnlineName.trim() });
 
-    Alert.alert('Settings Saved', 'Your settings have been saved successfully!');
+    Alert.alert('Saved', 'Settings updated.');
   };
 
   const handleResetToDefaults = () => {
     Alert.alert(
-      'Reset to Defaults',
-      'Are you sure you want to reset all settings to their default values?',
+      'Reset to Defaults?',
+      'Player names and target score will return to default values.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -88,12 +88,12 @@ export function SettingsScreen() {
 
   const handleResetGame = () => {
     Alert.alert(
-      'Reset Current Game',
-      'Are you sure you want to reset the current game? All progress will be lost.',
+      'Start Over?',
+      'This will clear the score and start a new game.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Reset Game',
+          text: 'Start Over',
           style: 'destructive',
           onPress: resetGame,
         },
@@ -181,7 +181,7 @@ export function SettingsScreen() {
             <Switch
               value={gameSettings.soundEnabled}
               onValueChange={(value) => updateSettings({ soundEnabled: value })}
-              trackColor={{ false: 'rgba(255, 255, 255, 0.2)', true: '#10b981' }}
+              trackColor={{ false: 'rgba(255, 255, 255, 0.2)', true: Colors.success }}
               thumbColor={gameSettings.soundEnabled ? Colors.textPrimary : '#888'}
             />
           </View>
@@ -191,7 +191,7 @@ export function SettingsScreen() {
             <Switch
               value={gameSettings.hapticEnabled}
               onValueChange={(value) => updateSettings({ hapticEnabled: value })}
-              trackColor={{ false: 'rgba(255, 255, 255, 0.2)', true: '#10b981' }}
+              trackColor={{ false: 'rgba(255, 255, 255, 0.2)', true: Colors.success }}
               thumbColor={gameSettings.hapticEnabled ? Colors.textPrimary : '#888'}
             />
           </View>
@@ -249,7 +249,7 @@ export function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1a1a1a', // Dark background like the board screen
+    backgroundColor: Colors.background,
   },
   scrollContent: {
     padding: Spacing.lg,
@@ -269,13 +269,12 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   sectionTitle: {
-    color: '#FFD700', // Gold color
+    color: Colors.gold,
     fontSize: Typography.xl,
-    fontWeight: Typography.bold,
+    fontFamily: 'Oswald_700Bold',
     marginBottom: Spacing.sm,
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
+    letterSpacing: 2,
+    textTransform: 'uppercase',
   },
   inputContainer: {
     gap: Spacing.xs,

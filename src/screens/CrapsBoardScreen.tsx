@@ -59,6 +59,9 @@ export function CrapsBoardScreen() {
   const lastRollPosition = React.useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const lastRollOpacity = React.useRef(new Animated.Value(0)).current;
 
+  // Win announcement entrance animation
+  const winnerAnim = React.useRef(new Animated.Value(0)).current;
+
   // Score change animations for each player
   const [scoreChanges, setScoreChanges] = React.useState<{ player0: number | null; player1: number | null }>({
     player0: null,
@@ -68,6 +71,19 @@ export function CrapsBoardScreen() {
   const scoreChangeScale0 = React.useRef(new Animated.Value(1)).current;
   const scoreChangeOpacity1 = React.useRef(new Animated.Value(0)).current;
   const scoreChangeScale1 = React.useRef(new Animated.Value(1)).current;
+
+  // Spring entrance for winner banner
+  React.useEffect(() => {
+    if (isFinished && gameState.winner) {
+      winnerAnim.setValue(0);
+      Animated.spring(winnerAnim, {
+        toValue: 1,
+        useNativeDriver: true,
+        tension: 70,
+        friction: 9,
+      }).start();
+    }
+  }, [isFinished, gameState.winner, winnerAnim]);
 
   const pointNumbers = [4, 5, 6, 8, 9, 10];
   const otherNumbers = [2, 3, 11, 12];
@@ -190,15 +206,6 @@ export function CrapsBoardScreen() {
       const targetX = bottomInfoAreaOffset.x + layout.x + layout.width - paddingFromEdge - markerSize / 2;
       const targetY = bottomInfoAreaOffset.y + layout.y + layout.height - paddingFromEdge - markerSize / 2;
 
-      console.log(`🎯 Highlight marker target for ${highlightedBox}:`, {
-        layoutX: layout.x,
-        layoutY: layout.y,
-        offsetX: bottomInfoAreaOffset.x,
-        offsetY: bottomInfoAreaOffset.y,
-        targetX,
-        targetY
-      });
-
       // Initialize position if this is the first time
       if (highlightOpacity._value === 0) {
         highlightPosition.setValue({ x: targetX, y: targetY });
@@ -254,18 +261,6 @@ export function CrapsBoardScreen() {
         const targetX = rowOffset.x + layout.x + layout.width / 2;
         // Position at bottom of box, overlapping the border slightly (similar to point marker at top)
         const targetY = rowOffset.y + layout.y + layout.height - 2;
-
-        console.log(`🎲 Last roll marker for ${total}:`, {
-          layoutX: layout.x,
-          layoutY: layout.y,
-          layoutWidth: layout.width,
-          layoutHeight: layout.height,
-          isOtherNumber,
-          rowOffsetX: rowOffset.x,
-          rowOffsetY: rowOffset.y,
-          targetX,
-          targetY
-        });
 
         // Initialize position if this is the first time
         if (lastRollOpacity._value === 0) {
@@ -359,9 +354,6 @@ export function CrapsBoardScreen() {
 
   const handleBoxLayout = React.useCallback((number: number, event: any) => {
     const { x, y, width, height } = event.nativeEvent.layout;
-
-    console.log(`📍 Box ${number} layout (relative to parent):`, { x, y, width, height });
-
     setBoxLayouts(prev => ({
       ...prev,
       [number]: {
@@ -385,27 +377,21 @@ export function CrapsBoardScreen() {
 
   const handlePointNumbersRowLayout = (event: any) => {
     const { x, y } = event.nativeEvent.layout;
-    console.log(`📍 pointNumbersRow offset:`, { x, y });
     setPointNumbersRowOffset({ x, y });
   };
 
   const handleOtherNumbersRowLayout = (event: any) => {
     const { x, y } = event.nativeEvent.layout;
-    console.log(`📍 otherNumbersRow offset:`, { x, y });
     setOtherNumbersRowOffset({ x, y });
   };
 
   const handleBottomInfoAreaLayout = (event: any) => {
     const { x, y } = event.nativeEvent.layout;
-    console.log(`📍 bottomInfoArea offset:`, { x, y });
     setBottomInfoAreaOffset({ x, y });
   };
 
   const handleInfoBoxLayout = React.useCallback((boxType: 'win' | 'crapOut' | 'sevenOut', event: any) => {
     const { x, y, width, height } = event.nativeEvent.layout;
-
-    console.log(`📍 ${boxType} box onLayout (relative to bottomInfoArea):`, { x, y, width, height });
-
     setInfoBoxLayouts(prev => {
       // Only update if position has changed significantly
       const existing = prev[boxType];
@@ -428,15 +414,15 @@ export function CrapsBoardScreen() {
 
   const handleResetGame = () => {
     Alert.alert(
-      'Reset Game',
-      'Are you sure you want to reset the game? All progress will be lost.',
+      'Start Over?',
+      'This will clear the score and start a new game.',
       [
         {
           text: 'Cancel',
           style: 'cancel',
         },
         {
-          text: 'Reset',
+          text: 'Start Over',
           style: 'destructive',
           onPress: resetGame,
         },
@@ -445,24 +431,22 @@ export function CrapsBoardScreen() {
   };
 
   const getRollButtonTitle = () => {
-    if (gameState.phase === 'setup') {
-      return 'Start Game';
-    }
     if (gameState.phase === 'finished') {
-      return 'Game Over';
+      return 'New Game';
     }
-    if (isRolling && isOnlineMode && !isMyTurn) {
-      return 'Opponent Rolling...';
+    if (gameState.phase === 'setup') {
+      return 'Roll to Start';
     }
     if (isRolling) {
       return 'Rolling...';
     }
     if (isOnlineMode && !isMyTurn) {
-      return "Opponent's Turn";
+      return 'Waiting...';
     }
     return 'Roll';
   };
 
+  const isFinished = gameState.phase === 'finished';
   const canRoll = (gameState.phase === 'playing' || gameState.phase === 'setup') &&
                   (!isOnlineMode || isMyTurn);
 
@@ -476,7 +460,7 @@ export function CrapsBoardScreen() {
           <View style={styles.table} ref={tableRef}>
             {/* Header - inside the table */}
             <View style={styles.header}>
-              <Text style={styles.headerTitle} allowFontScaling={false}>🎲 Baja Craps</Text>
+              <Text style={styles.headerTitle} allowFontScaling={false}>Baja Craps</Text>
             </View>
 
             {/* Point Numbers Row - Top */}
@@ -631,16 +615,20 @@ export function CrapsBoardScreen() {
                     key={player.id}
                     style={[
                       styles.playerBox,
-                      gameState.currentPlayerIndex === index && styles.playerBoxActive,
-                      gameState.leadingPlayerIndex === index && styles.playerBoxLeading,
+                      !isFinished && gameState.currentPlayerIndex === index && styles.playerBoxActive,
+                      !isFinished && gameState.leadingPlayerIndex === index && styles.playerBoxLeading,
+                      isFinished && gameState.winner?.id === player.id && styles.playerBoxWinner,
                     ]}
                   >
                     {/* Player indicators */}
                     <View style={styles.playerIndicators}>
-                      {gameState.leadingPlayerIndex === index && (
+                      {isFinished && gameState.winner?.id === player.id && (
+                        <Text style={styles.playerIndicator}>🏆</Text>
+                      )}
+                      {!isFinished && gameState.leadingPlayerIndex === index && (
                         <Text style={styles.playerIndicator}>👑</Text>
                       )}
-                      {gameState.currentPlayerIndex === index && (
+                      {!isFinished && gameState.currentPlayerIndex === index && (
                         <Text style={styles.playerIndicator}>▶</Text>
                       )}
                     </View>
@@ -691,12 +679,41 @@ export function CrapsBoardScreen() {
               {/* Game Controls */}
               <View style={styles.controlsContainer}>
                 {/* Winner Message */}
-                {gameState.phase === 'finished' && gameState.winner && (
-                  <View style={styles.winnerMessageContainer}>
-                    <Text style={styles.winnerMessage} allowFontScaling={false}>
-                      🎉 {gameState.winner.name} Wins! 🎉
-                    </Text>
-                  </View>
+                {isFinished && gameState.winner && (
+                  <Animated.View style={{
+                    transform: [{
+                      scale: winnerAnim.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.75, 1],
+                      })
+                    }],
+                    opacity: winnerAnim,
+                  }}>
+                    <View style={styles.winnerMessageContainer}>
+                      <Text style={styles.winnerMessage} allowFontScaling={false}>
+                        {gameState.winner.name}
+                      </Text>
+                      <Text style={styles.winnerSubtext} allowFontScaling={false}>
+                        WINS
+                      </Text>
+                      <View style={styles.finalScoresRow}>
+                        {gameState.players.map((p, i) => (
+                          <React.Fragment key={p.id}>
+                            {i > 0 && <Text style={styles.finalScoreDivider} allowFontScaling={false}>·</Text>}
+                            <Text
+                              style={[
+                                styles.finalScoreText,
+                                p.id === gameState.winner?.id && styles.finalScoreTextWinner,
+                              ]}
+                              allowFontScaling={false}
+                            >
+                              {p.name}  {p.score}
+                            </Text>
+                          </React.Fragment>
+                        ))}
+                      </View>
+                    </View>
+                  </Animated.View>
                 )}
 
                 {/* Turn Indicator (Online Mode Only) */}
@@ -710,12 +727,12 @@ export function CrapsBoardScreen() {
                       allowFontScaling={false}
                     >
                       {gameState.phase === 'setup'
-                        ? '⏳ Waiting to start...'
+                        ? 'Connected — roll to start'
                         : isRolling && !isMyTurn
-                          ? `🎲 ${gameState.players[gameState.currentPlayerIndex].name} is rolling...`
+                          ? `${gameState.players[gameState.currentPlayerIndex].name} is rolling`
                           : isMyTurn
-                            ? '🎲 Your Turn'
-                            : `⏳ ${gameState.players[gameState.currentPlayerIndex].name}'s Turn`
+                            ? 'Your roll'
+                            : `${gameState.players[gameState.currentPlayerIndex].name}'s roll`
                       }
                     </Text>
                   </View>
@@ -724,23 +741,29 @@ export function CrapsBoardScreen() {
                 {/* Control Buttons */}
                 <View style={styles.buttonsWrapper}>
                   <Button
-                    title="Roll"
-                    onPress={handleRollDice}
-                    disabled={!canRoll || isRolling}
+                    title={getRollButtonTitle()}
+                    onPress={isFinished ? handleResetGame : handleRollDice}
+                    disabled={!isFinished && (!canRoll || isRolling)}
                     loading={isRolling}
                     variant="secondary"
                     size="lg"
                     style={styles.rollButton}
-                    icon={<MaterialCommunityIcons name="dice-multiple" size={24} color={Colors.textPrimary} />}
+                    icon={
+                      <MaterialCommunityIcons
+                        name={isFinished ? 'restart' : 'dice-multiple'}
+                        size={24}
+                        color={Colors.textPrimary}
+                      />
+                    }
                   />
 
-                  {/* Small Online Button - Positioned to the right */}
                   <TouchableOpacity
                     style={styles.onlineButton}
                     onPress={() => setShowOnlineModal(true)}
                     activeOpacity={0.7}
                   >
-                    <MaterialCommunityIcons name="wifi" size={16} color="#000" />
+                    <MaterialCommunityIcons name="wifi" size={13} color="#000" />
+                    <Text style={styles.onlineButtonLabel}>ONLINE</Text>
                     {isConnected && opponentIsActive && (
                       <Animated.View
                         style={[
@@ -752,16 +775,16 @@ export function CrapsBoardScreen() {
                   </TouchableOpacity>
                 </View>
 
-                {/* Reset Icon - Lower Right Corner */}
-                {gameState.phase !== 'setup' && (
-                  <TouchableOpacity
-                    style={styles.resetIcon}
-                    onPress={handleResetGame}
-                    activeOpacity={0.7}
-                  >
-                    <Text style={styles.resetIconText}>🚫</Text>
-                  </TouchableOpacity>
-                )}
+                {/* Reset — always rendered to hold layout space, tappable during playing only */}
+                <TouchableOpacity
+                  style={[styles.resetButton, gameState.phase !== 'playing' && styles.invisible]}
+                  onPress={handleResetGame}
+                  activeOpacity={0.7}
+                  disabled={gameState.phase !== 'playing'}
+                >
+                  <MaterialCommunityIcons name="restart" size={12} color={Colors.textMuted} />
+                  <Text style={styles.resetButtonText}>RESET</Text>
+                </TouchableOpacity>
               </View>
             </View>
           </View>
@@ -835,18 +858,17 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: Colors.textPrimary,
     fontSize: Typography['3xl'],
-    fontWeight: Typography.extrabold,
-    letterSpacing: 3,
+    fontFamily: Typography.display,
+    letterSpacing: 4,
     textAlign: 'center',
     textTransform: 'uppercase',
-    fontStyle: 'italic',
   },
   table: {
     flex: 1,
-    backgroundColor: '#0a5c3a', // Dark green felt
+    backgroundColor: Colors.tableGreen,
     borderRadius: BorderRadius.xl,
     borderWidth: 8,
-    borderColor: '#8B4513', // Brown wood edge
+    borderColor: Colors.rail,
     padding: Spacing.md,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
@@ -868,7 +890,7 @@ const styles = StyleSheet.create({
   pointBox: {
     width: '100%',
     aspectRatio: 1,
-    backgroundColor: '#0a5c3a',
+    backgroundColor: Colors.primary,
     borderWidth: 3,
     borderColor: Colors.textPrimary,
     borderRadius: BorderRadius.sm,
@@ -878,7 +900,8 @@ const styles = StyleSheet.create({
   pointNumber: {
     color: Colors.textPrimary,
     fontSize: Typography['3xl'],
-    fontWeight: Typography.extrabold,
+    fontFamily: Typography.display,
+    letterSpacing: 1,
   },
   skewedTextContainer: {
     transform: [{ rotate: '-15deg' }],
@@ -886,9 +909,8 @@ const styles = StyleSheet.create({
   pointNumberSkewed: {
     color: Colors.textPrimary,
     fontSize: Typography.base,
-    fontWeight: Typography.extrabold,
-    letterSpacing: 0.5,
-    fontStyle: 'italic',
+    fontFamily: Typography.display,
+    letterSpacing: 1,
   },
   otherNumbersRow: {
     flexDirection: 'row',
@@ -905,8 +927,8 @@ const styles = StyleSheet.create({
   },
   otherBox: {
     width: '100%',
-    aspectRatio: 1.2, // Slightly taller to accommodate marker below
-    backgroundColor: '#0a5c3a',
+    aspectRatio: 1.2,
+    backgroundColor: Colors.primary,
     borderWidth: 2,
     borderColor: Colors.textPrimary,
     borderRadius: BorderRadius.xs,
@@ -915,8 +937,9 @@ const styles = StyleSheet.create({
   },
   otherNumber: {
     color: Colors.textPrimary,
-    fontSize: Typography.md,
-    fontWeight: Typography.bold,
+    fontSize: Typography.lg,
+    fontFamily: Typography.displayMedium,
+    letterSpacing: 1,
   },
   animatedMarkerContainer: {
     position: 'absolute',
@@ -952,22 +975,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: Spacing.sm,
   },
-  rollTotalContainer: {
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
-    borderWidth: 2,
-    borderColor: Colors.textPrimary,
-    borderRadius: BorderRadius.sm,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    marginTop: Spacing.md,
-  },
-  rollTotal: {
-    color: Colors.textPrimary,
-    fontSize: Typography['2xl'],
-    fontWeight: Typography.extrabold,
-    textAlign: 'center',
-    letterSpacing: 1,
-  },
   bottomInfoArea: {
     flexDirection: 'row',
     gap: Spacing.xs,
@@ -975,7 +982,7 @@ const styles = StyleSheet.create({
   },
   infoBox: {
     flex: 1,
-    backgroundColor: '#0a5c3a',
+    backgroundColor: Colors.primary,
     borderWidth: 2,
     borderColor: Colors.textPrimary,
     borderRadius: BorderRadius.sm,
@@ -985,39 +992,38 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     color: Colors.textPrimary,
-    fontSize: Typography.sm, // Increased from 9 to 14
-    fontWeight: Typography.extrabold,
+    fontSize: Typography.sm,
+    fontFamily: Typography.display,
     marginBottom: 2,
-    letterSpacing: 0.5,
+    letterSpacing: 1,
   },
   infoNumbers: {
     color: Colors.textPrimary,
-    fontSize: Typography.base, // Increased from xs (12) to base (16)
-    fontWeight: Typography.bold,
+    fontSize: Typography.base,
+    fontFamily: Typography.displayMedium,
   },
   infoSubtext: {
     color: Colors.textMuted,
     fontSize: 8,
     marginTop: 1,
   },
-  // Color variants for info boxes
   infoLabelWin: {
-    color: '#FFD700', // Gold/Yellow
+    color: Colors.gold,
   },
   infoNumbersWin: {
-    color: '#FFD700', // Gold/Yellow
+    color: Colors.gold,
   },
   infoLabelCrapOut: {
-    color: '#ef4444', // Red
+    color: Colors.error,
   },
   infoNumbersCrapOut: {
-    color: '#ef4444', // Red
+    color: Colors.error,
   },
   infoLabelSevenOut: {
-    color: '#ef4444', // Red
+    color: Colors.error,
   },
   infoNumbersSevenOut: {
-    color: '#ef4444', // Red
+    color: Colors.error,
   },
   bottomSection: {
     gap: Spacing.xs,
@@ -1029,7 +1035,7 @@ const styles = StyleSheet.create({
   },
   playerBox: {
     flex: 1,
-    backgroundColor: '#0a5c3a',
+    backgroundColor: Colors.primary,
     borderWidth: 3,
     borderColor: Colors.textPrimary,
     borderRadius: BorderRadius.sm,
@@ -1038,15 +1044,15 @@ const styles = StyleSheet.create({
     minHeight: 70,
   },
   playerBoxActive: {
-    borderColor: '#FFD700', // Bright gold for active
-    shadowColor: '#FFD700',
+    borderColor: Colors.gold,
+    shadowColor: Colors.gold,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.6,
     shadowRadius: 8,
     elevation: 8,
   },
   playerBoxLeading: {
-    backgroundColor: '#0d6b42', // Slightly lighter green for leader
+    backgroundColor: Colors.tableFelt,
   },
   playerIndicators: {
     flexDirection: 'row',
@@ -1058,11 +1064,13 @@ const styles = StyleSheet.create({
     fontSize: Typography.sm,
   },
   playerName: {
-    color: Colors.textPrimary,
+    color: Colors.textSecondary,
     fontSize: Typography.sm,
-    fontWeight: Typography.bold,
+    fontWeight: Typography.semibold,
     marginBottom: 4,
     textAlign: 'center',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
   },
   scoreContainer: {
     position: 'relative',
@@ -1071,17 +1079,17 @@ const styles = StyleSheet.create({
   },
   playerScore: {
     color: Colors.textPrimary,
-    fontSize: Typography['3xl'],
-    fontWeight: Typography.extrabold,
+    fontSize: Typography['4xl'],
+    fontFamily: Typography.display,
     textAlign: 'center',
-    letterSpacing: 1,
+    letterSpacing: 2,
   },
   scoreChange: {
     position: 'absolute',
-    color: Colors.textPrimary,
-    fontSize: Typography.lg,
-    fontWeight: Typography.extrabold,
-    right: -40,
+    color: Colors.gold,
+    fontSize: Typography.xl,
+    fontFamily: Typography.display,
+    right: -44,
     top: 0,
   },
   controlsContainer: {
@@ -1097,11 +1105,21 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   winnerMessage: {
-    color: Colors.textPrimary,
-    fontSize: Typography.xl,
-    fontWeight: Typography.extrabold,
+    color: Colors.gold,
+    fontSize: Typography['2xl'],
+    fontFamily: Typography.display,
     textAlign: 'center',
-    letterSpacing: 1,
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+  },
+  winnerSubtext: {
+    color: Colors.textSecondary,
+    fontSize: Typography.sm,
+    fontFamily: Typography.displayMedium,
+    textAlign: 'center',
+    letterSpacing: 4,
+    textTransform: 'uppercase',
+    marginTop: 2,
   },
   turnIndicatorContainer: {
     backgroundColor: 'rgba(0, 0, 0, 0.3)',
@@ -1120,64 +1138,101 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   turnIndicatorActive: {
-    color: '#FFD700',
+    color: Colors.gold,
     opacity: 1,
     fontWeight: Typography.bold,
   },
 
   buttonsWrapper: {
-    height: 80, // Fixed height to absorb any border/shadow changes
-    justifyContent: 'center',
+    flexDirection: 'row',
     alignItems: 'center',
-    overflow: 'visible',
-    position: 'relative',
+    gap: Spacing.sm,
   },
   rollButton: {
-    width: 180,
+    flex: 1,
   },
   onlineButton: {
-    position: 'absolute',
-    left: 0,
-    width: 60,
-    height: 32,
-    backgroundColor: Colors.textPrimary, // White
-    borderRadius: 16, // Oval shape
+    height: 44,
+    paddingHorizontal: Spacing.sm,
+    backgroundColor: Colors.textPrimary,
+    borderRadius: BorderRadius.md,
     borderWidth: 2,
-    borderColor: '#000', // Black border
-    justifyContent: 'center',
+    borderColor: '#000',
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 3,
     elevation: 3,
   },
+  onlineButtonLabel: {
+    fontSize: 10,
+    fontFamily: 'Oswald_700Bold',
+    color: '#000',
+    letterSpacing: 1,
+  },
   connectedDot: {
-    position: 'absolute',
-    top: 4,
-    right: 8,
-    width: 8,
-    height: 8,
+    width: 7,
+    height: 7,
     borderRadius: 4,
-    backgroundColor: '#22c55e', // Green
+    backgroundColor: Colors.success,
     borderWidth: 1,
     borderColor: '#fff',
   },
-  resetIcon: {
-    position: 'absolute',
-    bottom: Spacing.sm,
-    right: Spacing.sm,
-    width: 44,
-    height: 44,
-    justifyContent: 'center',
+  resetButton: {
+    alignSelf: 'center',
+    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
-    borderRadius: 22,
-    borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
+    gap: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    marginTop: 2,
+    opacity: 0.6,
   },
-  resetIconText: {
-    fontSize: 18,
+  resetButtonText: {
+    color: Colors.textMuted,
+    fontSize: 10,
+    fontFamily: 'Oswald_600SemiBold',
+    letterSpacing: 1.5,
+  },
+  invisible: {
+    opacity: 0,
+  },
+  playerBoxWinner: {
+    borderColor: Colors.gold,
+    borderWidth: 4,
+    backgroundColor: 'rgba(212, 175, 55, 0.12)',
+    shadowColor: Colors.gold,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 12,
+    elevation: 10,
+  },
+  finalScoresRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.sm,
+    marginTop: Spacing.xs,
+    paddingTop: Spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(212, 175, 55, 0.3)',
+  },
+  finalScoreText: {
+    color: Colors.textMuted,
+    fontSize: Typography.xs,
+    fontFamily: 'Oswald_600SemiBold',
+    letterSpacing: 1,
+  },
+  finalScoreTextWinner: {
+    color: Colors.gold,
+  },
+  finalScoreDivider: {
+    color: Colors.textMuted,
+    fontSize: Typography.xs,
   },
 });
 

@@ -57,8 +57,8 @@ export function GameControls() {
   const isGameFinished = gameState.phase === 'finished';
 
   return (
-    <AnimatedGlow color="blue" intensity={0.3}>
-      <GlassCard glow={true} glowColor="blue">
+    <AnimatedGlow color="gold" intensity={0.3}>
+      <GlassCard glow={true} glowColor="gold">
         <View style={styles.container}>
           {/* Fixed height message area - always present */}
           <View style={styles.messageArea}>

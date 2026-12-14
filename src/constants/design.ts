@@ -3,69 +3,70 @@
  */
 
 export const Colors = {
-  // Primary colors - Modern gradient scheme
-  primary: '#667eea', // Modern blue-purple
-  primaryLight: '#764ba2',
-  primaryDark: '#4c63d2',
-  
-  // Secondary colors - Vibrant accent
-  secondary: '#f093fb', // Pink gradient
-  secondaryLight: '#f5576c',
-  secondaryDark: '#4facfe',
-  
-  // Accent colors - Electric
-  accent: '#00d4ff', // Electric blue
-  accentLight: '#00a8ff',
-  accentDark: '#0099cc',
-  
-  // Neutral colors - Dark modern theme
-  background: '#0a0e27', // Deep dark blue
-  surface: '#1a1d3a',
-  surfaceLight: '#2d3142',
-  surfaceGlass: 'rgba(255, 255, 255, 0.1)',
-  
-  // Text colors
-  textPrimary: '#ffffff',
-  textSecondary: '#e2e8f0',
-  textMuted: '#94a3b8',
-  
-  // Status colors - Modern
-  success: '#10b981', // Emerald
-  warning: '#f59e0b', // Amber
-  error: '#ef4444', // Red
-  info: '#3b82f6', // Blue
-  
-  // Dice colors - Enhanced
-  diceWhite: '#ffffff',
-  diceDots: '#1f2937',
-  diceShadow: 'rgba(0, 0, 0, 0.4)',
-  diceGradient: ['#ffffff', '#f8fafc'],
-  
-  // Game table colors - Modern felt
-  tableGreen: '#064e3b',
-  tableFelt: '#065f46',
-  tableEdge: '#a78bfa',
-  tableGradient: ['#064e3b', '#065f46', '#047857'],
-  
-  // Enhanced accent colors - Metallic
-  gold: '#fbbf24',
-  goldLight: '#fde68a',
-  goldDark: '#d97706',
-  goldGradient: ['#fbbf24', '#f59e0b'],
-  
-  // Glassmorphism
-  glass: 'rgba(255, 255, 255, 0.1)',
-  glassBorder: 'rgba(255, 255, 255, 0.2)',
-  
-  // Neon effects
-  neon: '#00ffff',
-  neonPink: '#ff00ff',
-  neonGreen: '#00ff00',
+  // Casino felt — primary surface
+  primary: '#0a5c3a',
+  primaryLight: '#0d6b42',
+  primaryDark: '#064e3b',
+
+  // Deeper action green
+  secondary: '#15803d',
+  secondaryLight: '#16a34a',
+  secondaryDark: '#0f5f2e',
+
+  // Casino gold — active states, leading player, wins
+  accent: '#D4AF37',
+  accentLight: '#F0D060',
+  accentDark: '#B8962A',
+
+  // Casino floor / table surround
+  background: '#1a0c06',
+  surface: '#2a1208',
+  surfaceLight: '#3a1a0a',
+  surfaceGlass: 'rgba(10, 92, 58, 0.5)',
+
+  // Text — warm cream (not cold white)
+  textPrimary: '#f5f0e8',
+  textSecondary: '#d4c8b0',
+  textMuted: '#9c8a6e',
+
+  // Status
+  success: '#10b981',
+  warning: '#D4AF37',
+  error: '#c0392b',
+  info: '#4a90a4',
+
+  // Dice
+  diceWhite: '#f5f0e8',
+  diceDots: '#1a0c06',
+  diceShadow: 'rgba(0, 0, 0, 0.5)',
+  diceGradient: ['#f5f0e8', '#ede8de'],
+
+  // Game table
+  tableGreen: '#0a5c3a',
+  tableFelt: '#0d6b42',
+  tableEdge: '#D4AF37',
+  tableGradient: ['#064e3b', '#0a5c3a', '#0d6b42'],
+
+  // Gold
+  gold: '#D4AF37',
+  goldLight: '#F0D060',
+  goldDark: '#B8962A',
+  goldGradient: ['#D4AF37', '#B8962A'],
+
+  // Wood rail
+  rail: '#7a3410',
+  railDark: '#5a2608',
+
+  // Border / glass aliases (kept for backward compat)
+  glass: 'rgba(10, 92, 58, 0.5)',
+  glassBorder: 'rgba(245, 240, 232, 0.2)',
 } as const;
 
 export const Typography = {
   // Font families
-  primary: 'System',
+  display: 'Oswald_700Bold',       // Casino display: title, numbers, scores
+  displayMedium: 'Oswald_600SemiBold', // Secondary display: labels, subheadings
+  primary: 'System',               // UI text: player names, info, settings
   monospace: 'Courier New',
   
   // Font sizes
@@ -146,34 +147,26 @@ export const Shadows = {
     shadowRadius: 7.49,
     elevation: 12,
   },
-  // Modern glow effects
+  // Casino glow effects
   glow: {
-    shadowColor: '#00d4ff',
+    shadowColor: '#D4AF37',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+    elevation: 0,
+  },
+  glowGold: {
+    shadowColor: '#D4AF37',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.6,
     shadowRadius: 10,
     elevation: 0,
   },
-  glowGold: {
-    shadowColor: '#fbbf24',
+  glowWarm: {
+    shadowColor: '#f5f0e8',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
+    shadowOpacity: 0.3,
     shadowRadius: 8,
-    elevation: 0,
-  },
-  glowPink: {
-    shadowColor: '#f093fb',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 8,
-    elevation: 0,
-  },
-  // Glassmorphism
-  glass: {
-    shadowColor: '#fff',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
     elevation: 0,
   },
 } as const;

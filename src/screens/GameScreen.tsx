@@ -69,8 +69,8 @@ export function GameScreen() {
         <View style={styles.content}>
         {/* Enhanced Header */}
         <View style={styles.header}>
-          <AnimatedGlow color="blue" intensity={0.4}>
-            <GlassCard glow={true} glowColor="blue">
+          <AnimatedGlow color="gold" intensity={0.4}>
+            <GlassCard glow={true} glowColor="gold">
               <View style={styles.titleContainer}>
                 <Text style={styles.title}>🎲 Baja Craps</Text>
                 {gameState.phase === 'setup' && (
@@ -126,8 +126,8 @@ export function GameScreen() {
         />
 
         {/* Dice Section - Enhanced */}
-        <AnimatedGlow color="blue" intensity={0.3}>
-          <GlassCard glow={true} glowColor="blue">
+        <AnimatedGlow color="gold" intensity={0.3}>
+          <GlassCard glow={true} glowColor="gold">
             <View style={styles.diceSection}>
               <View style={styles.diceContainer}>
                 <AnimatedDice

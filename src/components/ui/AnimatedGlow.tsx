@@ -4,16 +4,16 @@ import { Colors } from '../../constants/design';
 
 interface AnimatedGlowProps {
   children: React.ReactNode;
-  color?: 'blue' | 'gold' | 'pink';
+  color?: 'gold' | 'warm' | 'blue' | 'pink';
   intensity?: number;
   duration?: number;
 }
 
-export function AnimatedGlow({ 
-  children, 
-  color = 'blue', 
+export function AnimatedGlow({
+  children,
+  color = 'gold',
   intensity = 0.6,
-  duration = 2000 
+  duration = 2000,
 }: AnimatedGlowProps) {
   const glowAnim = useRef(new Animated.Value(0)).current;
 
@@ -52,30 +52,27 @@ export function AnimatedGlow({
   );
 }
 
-function getGlowStyle(color: 'blue' | 'gold' | 'pink', opacity: Animated.AnimatedAddition) {
+function getGlowStyle(color: 'gold' | 'warm' | 'blue' | 'pink', opacity: Animated.AnimatedAddition) {
   const baseGlow = {
     shadowOffset: { width: 0, height: 0 },
-    shadowRadius: 15,
+    shadowRadius: 12,
     elevation: 0,
   };
 
   switch (color) {
+    case 'warm':
+      return {
+        ...baseGlow,
+        shadowColor: Colors.textPrimary,
+        shadowOpacity: opacity,
+      };
     case 'gold':
-      return {
-        ...baseGlow,
-        shadowColor: Colors.gold,
-        shadowOpacity: opacity,
-      };
+    case 'blue':
     case 'pink':
-      return {
-        ...baseGlow,
-        shadowColor: Colors.secondary,
-        shadowOpacity: opacity,
-      };
     default:
       return {
         ...baseGlow,
-        shadowColor: Colors.accent,
+        shadowColor: Colors.gold,
         shadowOpacity: opacity,
       };
   }

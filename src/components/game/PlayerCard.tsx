@@ -58,7 +58,7 @@ export function PlayerCard({
     });
   }, [player.score, player.name, isLeading, isActive]);
 
-  const glowColor = isLeading ? 'gold' : isActive ? 'pink' : 'blue';
+  const glowColor = isLeading ? 'gold' : isActive ? 'warm' : 'gold';
   
   return (
     <AnimatedGlow color={glowColor} intensity={isActive || isLeading ? 0.4 : 0.2}>

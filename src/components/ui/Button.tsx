@@ -94,16 +94,16 @@ const styles = StyleSheet.create({
 
   // Variants
   primary: {
-    backgroundColor: '#667eea',
+    backgroundColor: Colors.primary,
     borderColor: Colors.textPrimary,
   },
   secondary: {
-    backgroundColor: '#10b981',
+    backgroundColor: Colors.secondary,
     borderColor: Colors.textPrimary,
   },
   accent: {
-    backgroundColor: '#f59e0b',
-    borderColor: Colors.textPrimary,
+    backgroundColor: Colors.accent,
+    borderColor: Colors.background,
   },
   outline: {
     backgroundColor: 'transparent',
@@ -136,9 +136,10 @@ const styles = StyleSheet.create({
   
   // Text styles
   text: {
-    fontWeight: Typography.bold,
+    fontFamily: Typography.display,
     textAlign: 'center',
-    letterSpacing: 0.5,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
   },
   text_primary: {
     color: Colors.textPrimary,
